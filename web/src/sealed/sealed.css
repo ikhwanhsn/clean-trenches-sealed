@@ -1,0 +1,66 @@
+/* Pages under /sealed. Adds to styles.css, changes nothing in it. */
+.sl-list .cell-token-sub { white-space: nowrap; }
+.sl-each { display: block; font-weight: 600; font-size: 14px; color: var(--g1); white-space: nowrap; }
+.row-open .sl-each { color: var(--k); }
+.sl-tally { display: flex; flex-wrap: wrap; gap: 6px 34px; align-items: baseline; margin: 16px 2px 0; font-weight: 700; }
+.sl-tally b { font-size: 40px; line-height: 1; margin-right: 6px; }
+.sl-how { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 44px; border: 4px solid var(--k); border-radius: 10px; background: #fff; overflow: hidden; }
+.sl-how li { padding: 22px 22px 20px; border-left: 4px solid var(--k); }
+.sl-how li:first-child { border-left: 0; }
+.sl-how svg { width: 92px; margin: -2px 0 14px -2px; }
+.sl-how h2 { font-size: 22px; margin-bottom: 8px; }
+.sl-how p { font-size: 16px; line-height: 1.4; }
+.sl-shut b { font-size: clamp(64px, 7.2vw, 108px); text-transform: uppercase; }
+.pool-top .of { white-space: pre-line; }
+.sl-who { display: grid; grid-template-columns: 1fr 1fr; }
+.sl-who > div { padding: 16px 18px 16px; }
+.sl-who h3 { font-size: 16px; margin-bottom: 10px; display: flex; gap: 8px; align-items: center; }
+.sl-who h3 .icon { margin-top: -3px; }
+.sl-who .shut { background: var(--k); color: #fff; }
+.sl-who .shut h3 { color: var(--y); }
+.sl-who li { padding: 8px 0 6px; border-top: 1.5px solid var(--c2); font-weight: 600; font-size: 16px; line-height: 1.35; }
+.sl-who .shut li { border-color: #46463f; }
+.sl-limits { border-top: 4px solid var(--k); }
+.sl-limits summary { cursor: pointer; padding: 13px 18px 10px; font-weight: 800; text-transform: uppercase; font-size: 14px; letter-spacing: 0.03em; }
+.sl-limits ul { padding: 0 18px 16px 38px; list-style: square; font-size: 16px; line-height: 1.4; }
+.sl-limits li + li { margin-top: 6px; }
+.sl-bar { display: inline-flex; align-items: center; justify-content: center; width: 76px; height: 24px; background: var(--k); color: var(--y); border-radius: 3px; vertical-align: middle; }
+.sl-bar .icon { width: 14px; height: 14px; }
+.sl-check { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.sl-check li { display: flex; gap: 10px; font-weight: 700; padding: 3px 0; }
+.sl-check li .icon { margin-top: 2px; }
+.sl-range { width: 100%; margin: 0; accent-color: var(--k); }
+.sl-lines { display: grid; gap: 6px; }
+.sl-lines li { display: flex; gap: 9px; align-items: flex-start; font-weight: 700; font-size: 15px; line-height: 1.3; padding: 9px 11px 7px; border: 3px solid var(--k); border-radius: 6px; }
+.sl-lines li.shut { background: var(--k); color: var(--y); }
+.sl-flow ol { display: grid; gap: 7px; font-weight: 600; font-size: 15px; }
+.sl-flow li { display: flex; align-items: center; gap: 9px; }
+.sl-flow li.now { font-weight: 800; }
+.sl-flow .tx { margin: 0; }
+.sl-hold { display: grid; gap: 0; }
+.sl-hold > div { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-top: 3px solid var(--k); }
+.sl-hold dt { font-weight: 800; text-transform: uppercase; font-size: 14px; letter-spacing: 0.03em; }
+.sl-hold b { font-size: 36px; line-height: 1; }
+.sl-hold small { font-family: var(--sans); font-size: 15px; font-weight: 800; }
+.sl-small input { font-size: 30px; }
+.sl-pending { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border: 3px solid var(--k); border-radius: 6px; padding: 10px 12px; }
+.sl-gate { padding: 0; }
+.dep .mine .btn-xs { margin-top: 8px; }
+.sl-amount { display: flex; align-items: center; gap: 10px; }
+.sl-amount input { flex: 1; }
+.sl-amount span { font-weight: 900; }
+.sl-wide { grid-column: 1 / -1; }
+@media (max-width: 1100px) {
+  .sl-how { grid-template-columns: 1fr 1fr; }
+  .sl-how li:nth-child(3) { border-left: 0; }
+  .sl-how li:nth-child(n + 3) { border-top: 4px solid var(--k); }
+}
+@media (max-width: 760px) {
+  .sl-how { grid-template-columns: 1fr; border-width: 3px; margin-top: 30px; }
+  .sl-how li, .sl-how li:nth-child(3) { display: grid; grid-template-columns: 64px 1fr; gap: 0 14px; border-left: 0; padding: 16px 14px; }
+  .sl-how li + li { border-top: 3px solid var(--k); }
+  .sl-how svg { width: 64px; grid-row: span 2; margin: 0; }
+  .sl-how h2 { font-size: 19px; }
+  .sl-who { grid-template-columns: 1fr; }
+  .sl-bar { width: 54px; }
+}

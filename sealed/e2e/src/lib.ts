@@ -8,7 +8,7 @@ import {
 import { privateKeyToAccount } from "viem/accounts";
 import { bscTestnet as viemBscTestnet } from "viem/chains";
 import { cleartext, MemoryStorage, ZamaSDK } from "@zama-fhe/sdk";
-import { anvil as zamaLocal, bscTestnet as zamaBscTestnet } from "@zama-fhe/sdk/chains";
+import { anvil, bscTestnet as zamaBscTestnet } from "@zama-fhe/sdk/chains";
 import { createConfig } from "@zama-fhe/sdk/viem";
 import { node } from "@zama-fhe/sdk/node";
 import { sealedAssetAbi, sealedLauncherAbi, sealedLauncherFactoryAbi } from "./abi";
@@ -20,8 +20,13 @@ export const TEST_USD: Address = "0x190C989D5665a0e404B444b53CAE9AbCfb600157";
 export const ROUTER: Address = "0xD99D1c33F9fC3444f8101754aBC46c52416550D1";
 export const DEMO_META = "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku";
 
+// The stack that @fhevm/forge puts on a local node signs for its own made-up gateway, not for the one in the SDK preset.
+const zamaLocal = {
+  ...anvil, id: 97, gatewayChainId: 100_733_346_448_153,
+  verifyingContractAddressInputVerification: "0x6189F6c0c3E40B4a3c72ec86262295D78d845297", verifyingContractAddressDecryption: "0xEaaA2FC6BC259dF015Aa7Dc8e59e0B67df622721",
+};
 const rpc = LOCAL ? process.env.LOCAL_RPC_URL ?? "http://127.0.0.1:8546" : process.env.BSC_TESTNET_RPC_URL ?? "https://bsc-testnet-rpc.publicnode.com";
-export const chain = LOCAL ? { ...viemBscTestnet, id: 31337, name: "Local fork" } : viemBscTestnet;
+export const chain = LOCAL ? { ...viemBscTestnet, name: "Local fork" } : viemBscTestnet;
 export const pub = createPublicClient({ chain, transport: http(rpc), pollingInterval: LOCAL ? 100 : 1_500 }) as PublicClient;
 export const FACTORY = getAddress(
   process.env.FACTORY ?? JSON.parse(readFileSync(resolve(import.meta.dirname, `../../deployments/${LOCAL ? "local" : "bsc-testnet"}.json`), "utf8")).factory,
@@ -86,7 +91,7 @@ export const DEFAULTS = {
 };
 export type Terms = typeof DEFAULTS;
 
-const configType = [{ type: "tuple", components: (sealedLauncherAbi.find((x) => x.type === "function" && x.name === "config") as { outputs: { components: unknown[] }[] }).outputs[0]!.components }] as never;
+const configType = [{ type: "tuple", components: (sealedLauncherAbi.find((x) => x.type === "function" && x.name === "config") as unknown as { outputs: { components: unknown[] }[] }).outputs[0]!.components }] as never;
 
 export async function create(creator: Actor, terms: Partial<Terms> = {}): Promise<{ launcher: Address; token: Address }> {
   const c = { ...DEFAULTS, ...terms };
