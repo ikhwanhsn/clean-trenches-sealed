@@ -119,7 +119,7 @@ node web/e2e/sealed-flows.mjs                             # the same through the
 
 On the local fork the Flap contracts are the deployed ones, but Zama is replaced by its own cleartext test stack. **Nothing is secret there.** Privacy is checked on BSC testnet only.
 
-Hosting the web app: send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` for `/sealed`, so encryption can use several threads. In our test against the live Zama testnet that took 9 seconds instead of 15.
+Hosting the web app: send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` for `/sealed` and `/assets` (both or neither, or the create page cannot start its address search), so encryption can use several threads. In our test against the live Zama testnet that took 9 seconds instead of 15.
 
 ### BSC testnet
 
