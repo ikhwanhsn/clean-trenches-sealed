@@ -141,6 +141,7 @@ contract SealedLauncherTest is SealedBase {
         _close(l);
         assertEq(_finalize(l), 0, "the public value is a zero, not 2.2 BNB");
         assertEq(l.total(), 0);
+        assertTrue(l.minimumMissed());
         _assertRefunds(l, 3);
     }
 
@@ -150,6 +151,7 @@ contract SealedLauncherTest is SealedBase {
         _seal(l, "bob", 2 * BNB);
         _close(l);
         assertEq(euint64.unwrap(l.revealHandle()), 0);
+        assertFalse(l.minimumMissed());
         assertEq(uint8(l.phase()), uint8(SealedLauncher.Phase.Refunding));
         _assertRefunds(l, 2);
     }

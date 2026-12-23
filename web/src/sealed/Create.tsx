@@ -4,7 +4,6 @@ import { decodeEventLog, encodeAbiParameters, formatEther, isAddress, parseAbi, 
 import { Link, navigate, useTitle } from '../lib/router';
 import { Field, Plate, TokenAvatar } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { fmtDuration } from '../lib/format';
 import { uploadMetadata } from '../lib/flap';
 import { mineSalt, type SaltResult } from '../lib/salt';
 import { DEMO_META_CID } from '../lib/config';
@@ -13,7 +12,7 @@ import { PORTAL, TEST_USD, TOKEN_IMPL } from './net';
 import { fmtUnits, num, parse, quoteOf, useFactoryInfo } from './data';
 import { SealedGauge } from './Gauge';
 import { FlowStatus, useFlow } from './flow';
-import { useS, type SKey } from './strings';
+import { span, useS, type SKey } from './strings';
 
 const portalAbi = parseAbi(['function newLauncher(address,bytes) payable returns (address)', 'function launchQuoteConfig(uint8,address) view returns (bool,uint256)']);
 const erc20 = parseAbi(['function approve(address,uint256) returns (bool)', 'function balanceOf(address) view returns (uint256)', 'function mint(address,uint256)', 'function decimals() view returns (uint8)', 'function symbol() view returns (string)']);
@@ -238,7 +237,7 @@ export function SealedCreate({ factory }: { factory: Address }) {
                     <dt>{s('c.name')}</dt><dd>{f.name} (${f.symbol})</dd>
                     <dt>{s('r.env')}</dt><dd>{v(env)}</dd><dt>{s('r.min')}</dt><dd>{v(min)}</dd><dt>{s('r.max')}</dt><dd>{v(max)}</dd><dt>{s('r.wallets')}</dt><dd>{f.wallets}</dd>
                     <dt>{s('c.window')}</dt><dd>{time(f.duration)}{f.delay > 0 ? `, ${s('c.delay').toLowerCase()} ${time(f.delay)}` : ''}</dd>
-                    <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: f.buy, s: f.sell, d: fmtDuration(n(f.taxDays) * 86_400) })}</dd>
+                    <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: f.buy, s: f.sell, d: span(s, n(f.taxDays) * 86_400) })}</dd>
                     <dt>{s('k.split')}</dt><dd>{([[f.toCreator, 'k.creator'], [f.toBurn, 'k.burn'], [f.toLp, 'k.lp']] as [string, SKey][]).filter(([x]) => n(x) > 0).map(([x, k]) => s(k, { p: x })).join(', ')}</dd>
                     <dt>{s('k.creatorDep')}</dt><dd>{dep && dep > 0n ? `${v(dep)}, ${s('c.day.unit', { n: f.lock })}` : s('k.none')}</dd>
                     {f.gateToken.trim() && <><dt>{s('r.gate')}</dt><dd>{f.gateMin} {(gate.data?.[1].result as string | undefined) ?? f.gateToken}</dd></>}

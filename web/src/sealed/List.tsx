@@ -3,7 +3,7 @@ import { Link, navigate, useTitle } from '../lib/router';
 import { Countdown, Loading, TokenAvatar } from '../components/ui';
 import { PersonIcon } from '../components/Pictogram';
 import { fmtDateShort, short } from '../lib/format';
-import { fmtUnits, num, phaseAt, quoteOf, useSealedList, useSealedNow, type Sealed, type SealedPhase } from './data';
+import { fmtUnits, num, openedLate, phaseAt, quoteOf, useSealedList, useSealedNow, type Sealed, type SealedPhase } from './data';
 import { SealedMini } from './Gauge';
 import { SealPicto } from './Pictos';
 import { useS } from './strings';
@@ -37,7 +37,7 @@ function Row({ l, now }: { l: Sealed; now: number }) {
       <td><SealedChip phase={phase} /></td>
       <td className="col-pool">
         <div className="pool-cell">
-          <div className="n">{phase === 'launched' ? s('list.opened', { v: v(l.total) }) : phase === 'refunding' ? s('list.never') : s('list.sealedTotal')}</div>
+          <div className="n">{phase === 'launched' ? s('list.opened', { v: v(l.total) }) : openedLate(l, phase) ? s('st.refunding') : phase === 'refunding' ? s('list.never') : s('list.sealedTotal')}</div>
           <SealedMini wallets={l.wallets} phase={phase} share={num(l.poolUsed, q) / num(l.config.maxRaise, q)} />
         </div>
       </td>

@@ -18,14 +18,16 @@ export interface SealedConfig {
 export interface Sealed {
   address: Address; config: SealedConfig; rawPhase: number; start: number; end: number; wallets: number; creator: Address; quoteRate: bigint;
   total: bigint; poolUsed: bigint; fee: bigint; token: Address; pool: Address; shares: Address; cash: Address; reveal: Hex; creatorSettled: boolean;
+  /** Zama opened a zero: the total was under the minimum and stays sealed. */
+  missed: boolean;
 }
 
-const FIELDS = ['config', 'phase', 'startTime', 'endTime', 'walletCount', 'creator', 'quoteRate', 'total', 'poolUsed', 'fee', 'token', 'pool', 'shares', 'cash', 'revealHandle', 'creatorSettled'] as const;
+const FIELDS = ['config', 'phase', 'startTime', 'endTime', 'walletCount', 'creator', 'quoteRate', 'total', 'poolUsed', 'fee', 'token', 'pool', 'shares', 'cash', 'revealHandle', 'creatorSettled', 'minimumMissed'] as const;
 const call = (address: Address, functionName: string, args?: unknown[]) => ({ address, abi: sealedLauncherAbi, functionName, args }) as never;
 
 function toSealed(address: Address, r: unknown[]): Sealed {
-  const [config, rawPhase, start, end, wallets, creator, quoteRate, total, poolUsed, fee, token, pool, shares, cash, reveal, creatorSettled] = r as never[];
-  return { address, config, rawPhase: Number(rawPhase), start: Number(start), end: Number(end), wallets: Number(wallets), creator, quoteRate, total, poolUsed, fee, token, pool, shares, cash, reveal, creatorSettled };
+  const [config, rawPhase, start, end, wallets, creator, quoteRate, total, poolUsed, fee, token, pool, shares, cash, reveal, creatorSettled, missed] = r as never[];
+  return { address, config, rawPhase: Number(rawPhase), start: Number(start), end: Number(end), wallets: Number(wallets), creator, quoteRate, total, poolUsed, fee, token, pool, shares, cash, reveal, creatorSettled, missed };
 }
 
 /** The contract's phase, moved on by the clock so the page does not wait for the next poll. */
@@ -36,6 +38,9 @@ export function phaseAt(s: Sealed, now: number): SealedPhase {
   if (p === 'decrypting') return p;
   return now < s.start ? 'upcoming' : now < s.end ? 'open' : 'ended';
 }
+
+/** The launch asked Zama to open the total but was not finished in time, so anyone can still get it opened. */
+export const openedLate = (s: Sealed, phase: SealedPhase) => phase === 'refunding' && !s.missed && s.reveal !== zeroHash;
 
 export function useFactory() {
   return useQuery({ queryKey: ['sealed-factory'], queryFn: loadFactory, staleTime: 15_000, refetchInterval: LOCAL ? 15_000 : false });

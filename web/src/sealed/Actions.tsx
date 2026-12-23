@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAccount, useBalance, useReadContract, useReadContracts, useSignTypedData } from 'wagmi';
 import { readContract } from 'wagmi/actions';
 import { formatUnits, parseAbi, parseSignature, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
@@ -7,7 +7,7 @@ import { ExitSign, Picto } from '../components/Pictogram';
 import { fmtBnb, fmtDate, fmtTokens } from '../lib/format';
 import { sealedAssetAbi, sealedLauncherAbi } from './abi';
 import { CLAIM_BATCH, SEALED_CHAIN, sealedWagmi } from './net';
-import { encryptAmount, readPrivate, readPublic } from './zama';
+import { encryptAmount, readPrivate, readPublic, zama } from './zama';
 import { fmtUnits, leastSeal, parse, SHARE_DECIMALS, useMine, type Quote, type Sealed, type SealedPhase } from './data';
 import { FlowStatus, useFlow } from './flow';
 import { useS } from './strings';
@@ -37,10 +37,10 @@ export function ActionPanel(p: Props) {
     <section className={`plate dep action-panel ${back ? 'is-exit' : ''}`}>
       {me && !creator && (
         <div className="mine">
-          <div><small>{s('a.put')}</small><b className={mine.has ? '' : 'long'}>{mine.has ? <>{fmtUnits(l.config.envelope, q)}<span>{q.symbol}</span></> : s('a.nothing')}</b></div>
+          <div><small>{s('a.put')}</small><b className={mine.has ? '' : 'long'}>{mine.has ? <>{fmtUnits(l.config.envelope, q)}<span>{q.symbol}</span></> : s(phase === 'open' || phase === 'upcoming' ? 'a.nothing' : 'a.none')}</b></div>
           <div>
             <small>{s('a.inside')}</small>
-            {!mine.has ? <b className="long">{s('a.nothing')}</b> : value !== undefined ? <b>{fmtUnits(value, q)}<span>{q.symbol}</span></b> : (
+            {!mine.has ? <b className="long">{s(phase === 'open' || phase === 'upcoming' ? 'a.nothing' : 'a.none')}</b> : value !== undefined ? <b>{fmtUnits(value, q)}<span>{q.symbol}</span></b> : (
               <button className="btn btn-xs" disabled={read.busy} title={s('a.readHint')} onClick={() => void read.run(async (r) => { r.step('s.read'); known.set(mine.handle, (await readPrivate(me, [{ handle: mine.handle, contract: l.address }]))[mine.handle]!); refresh(); })}>
                 {read.busy ? <span className="spinner" /> : <Icon name="lock" />} {s('a.read')}
               </button>
@@ -75,6 +75,8 @@ function SealForm({ l, q, me, has, value }: Props & { me: Address; has: boolean;
     contracts: [{ address: c.gateToken, abi: usdAbi, functionName: 'balanceOf', args: [me] }, { address: c.gateToken, abi: usdAbi, functionName: 'symbol' }, { address: c.gateToken, abi: usdAbi, functionName: 'decimals' }],
     query: { enabled: c.gateToken !== zeroAddress },
   });
+  // Load the encryption engine while the amount is being typed.
+  useEffect(() => void zama(me).catch(() => {}), [me]);
   const amount = parse(text, q.decimals);
   const ok = amount !== null && amount >= least && amount <= c.envelope;
   const v = (n: bigint) => `${fmtUnits(n, q)} ${q.symbol}`;
@@ -222,6 +224,10 @@ function Holdings({ l, q, me }: Props & { me: Address }) {
   const get = (h?: Hex) => (h === undefined ? undefined : h === zeroHash ? 0n : known.get(h));
   const shares = get(hShares), cash = get(hCash);
   const readable = shares !== undefined && cash !== undefined;
+  // A withdrawal changes the balance handle before its new value is known. Keep the forms, and their progress, on screen.
+  const last = useRef<{ shares?: bigint; cash?: bigint }>({});
+  if (readable) last.current = { shares, cash };
+  const { shares: seenShares, cash: seenCash } = last.current;
   const reveal = () => read.run(async (x) => {
     x.step('s.read');
     const items = [{ handle: hShares!, contract: l.shares }, { handle: hCash!, contract: l.cash }].filter((i) => i.handle && i.handle !== zeroHash);
@@ -240,13 +246,13 @@ function Holdings({ l, q, me }: Props & { me: Address }) {
         {!readable && <p className="hint">{s('a.readHint')}</p>}
         <FlowStatus state={read.state} />
       </div>
-      {readable && <TakeOut asset={l.shares} me={me} balance={shares} open={oShares ?? []} decimals={SHARE_DECIMALS} unit={l.config.symbol} title={s('a.takeTokens', { sym: l.config.symbol })} hint={s('a.takeHint')} />}
-      {readable && <TakeOut asset={l.cash} me={me} balance={cash} open={oCash ?? []} decimals={q.decimals} unit={q.symbol} title={s('a.takeCash')} hint={s('a.takeCashHint')} />}
+      {seenShares !== undefined && <TakeOut asset={l.shares} me={me} fresh={shares !== undefined} balance={seenShares} open={oShares ?? []} decimals={SHARE_DECIMALS} unit={l.config.symbol} title={s('a.takeTokens', { sym: l.config.symbol })} hint={s('a.takeHint')} />}
+      {seenCash !== undefined && <TakeOut asset={l.cash} me={me} fresh={cash !== undefined} balance={seenCash} open={oCash ?? []} decimals={q.decimals} unit={q.symbol} title={s('a.takeCash')} hint={s('a.takeCashHint')} />}
     </>
   );
 }
 
-function TakeOut({ asset, me, balance, open, decimals, unit, title, hint }: { asset: Address; me: Address; balance: bigint; open: Hex[]; decimals: number; unit: string; title: string; hint: string }) {
+function TakeOut({ asset, me, fresh, balance, open, decimals, unit, title, hint }: { asset: Address; me: Address; fresh: boolean; balance: bigint; open: Hex[]; decimals: number; unit: string; title: string; hint: string }) {
   const { s } = useS();
   const flow = useFlow();
   const [text, setText] = useState('');
@@ -280,7 +286,7 @@ function TakeOut({ asset, me, balance, open, decimals, unit, title, hint }: { as
         <>
           <div className="input-group sl-small"><input inputMode="decimal" aria-label={s('a.amount')} placeholder={s('a.amount')} value={text} onChange={(e) => setText(e.target.value.replace(',', '.'))} /><button type="button" className="btn btn-xs" onClick={() => setText(formatUnits(balance, decimals))}>{s('a.max')}</button></div>
           <p className="hint">{hint}</p>
-          <button className="btn btn-block" disabled={!ok || flow.busy} onClick={() => void take()}>{s('a.take', { v: ok ? `${Number(formatUnits(amount!, decimals)).toLocaleString('en-US', { maximumFractionDigits: 4 })} ${unit}` : unit })}</button>
+          <button className="btn btn-block" disabled={!ok || !fresh || flow.busy} onClick={() => void take()}>{s('a.take', { v: ok ? `${Number(formatUnits(amount!, decimals)).toLocaleString('en-US', { maximumFractionDigits: 4 })} ${unit}` : unit })}</button>
         </>
       )}
       <FlowStatus state={flow.state} />

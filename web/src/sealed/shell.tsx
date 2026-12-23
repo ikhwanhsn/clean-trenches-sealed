@@ -5,7 +5,6 @@ import { useI18n } from '../i18n/i18n';
 import { CopyButton } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { fmtBnb, fmtDate, short } from '../lib/format';
-import { usePath } from '../lib/router';
 import { canSwitchNet, demo, LOCAL, localRpc, NET, SEALED_CHAIN, selectDemo, setNet, type SealedNet } from './net';
 import { useSealedNow } from './data';
 import { useS } from './strings';
@@ -80,9 +79,9 @@ export function SealedNetSelect() {
 /** Local fork only: move the chain clock, so a whole launch can be walked through in a minute. */
 export function SealedTools() {
   const { s, lang } = useS();
+  const { t } = useI18n();
   const qc = useQueryClient();
   const now = useSealedNow();
-  const path = usePath();
   const [msg, setMsg] = useState('');
   const [open, setOpen] = useState(true);
   if (!LOCAL) return null;
@@ -92,14 +91,13 @@ export function SealedTools() {
     await qc.invalidateQueries();
     setMsg(s('tools.moved', { d: label }));
   };
-  void path;
   return (
     <aside className={`devtools ${open ? '' : 'collapsed'}`}>
       <button className="devtools-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}><span>{s('tools.title')}</span> <Icon name={open ? 'chevronDown' : 'chevronUp'} /></button>
       {open && (
         <div className="devtools-body">
-          <div className="clock-line"><b>{s('tools.move')}</b>{fmtDate(now, lang)}</div>
-          <div className="ff">
+          <div className="clock-line"><b>{t('dev.chainTime')}</b>{fmtDate(now, lang)}</div>
+          <div className="ff" role="group" aria-label={s('tools.move')}>
             {([['+10m', 600], ['+1h', 3600], ['+1d', 86_400], ['+7d', 604_800]] as const).map(([l, n]) => <button key={l} className="btn btn-sm" onClick={() => void move(n, l)}>{l}</button>)}
           </div>
           {msg && <div className="ok-text" role="status">{msg}</div>}

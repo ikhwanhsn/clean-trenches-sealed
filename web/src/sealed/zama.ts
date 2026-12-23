@@ -1,5 +1,5 @@
 import { getPublicClient, getWalletClient } from 'wagmi/actions';
-import { getAddress, type Address, type Hex } from 'viem';
+import { createWalletClient, getAddress, http, type Address, type Hex } from 'viem';
 import type { ZamaSDK } from '@zama-fhe/sdk';
 import { LOCAL, LOCAL_RPC, SEALED_CHAIN, TESTNET_RPC, sealedWagmi } from './net';
 
@@ -23,7 +23,8 @@ async function build(account: Address | null): Promise<ZamaSDK> {
   ]);
   const network = LOCAL ? `${window.location.origin}${LOCAL_RPC}` : TESTNET_RPC;
   const chain = LOCAL ? { ...anvil, ...LOCAL_STACK, network } : { ...bscTestnet, network };
-  const walletClient = account ? await getWalletClient(sealedWagmi, { account }) : undefined;
+  // The SDK wants a wallet client even for public reads, so visitors without a wallet get one that has no account.
+  const walletClient = account ? await getWalletClient(sealedWagmi, { account }) : createWalletClient({ chain: SEALED_CHAIN, transport: http(network) });
   return new Sdk(
     createConfig({
       chains: [chain] as never,

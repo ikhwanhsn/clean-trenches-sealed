@@ -5,16 +5,16 @@ import { Link, useTitle } from '../lib/router';
 import { CopyButton, Countdown, Loading, Plate, TokenAvatar, useTokenMeta } from '../components/ui';
 import { ExitSign } from '../components/Pictogram';
 import { Icon } from '../components/Icon';
-import { fmtDate, fmtDuration, fmtTokens, short } from '../lib/format';
+import { fmtDate, fmtTokens, short } from '../lib/format';
 import { ipfsUrl } from '../lib/flap';
 import { sealedLauncherAbi } from './abi';
 import { EXPLORER, LOCAL } from './net';
 import { readPublic } from './zama';
-import { fmtUnits, num, phaseAt, quoteOf, SHARES, totalRange, useFactoryInfo, useSealed, useSealedNow, useWallets, type Quote, type Sealed, type SealedPhase } from './data';
+import { fmtUnits, num, openedLate, phaseAt, quoteOf, SHARES, totalRange, useFactoryInfo, useSealed, useSealedNow, useWallets, type Quote, type Sealed, type SealedPhase } from './data';
 import { SealedChip } from './List';
 import { SealedGauge } from './Gauge';
 import { ActionPanel } from './Actions';
-import { useS, type SKey } from './strings';
+import { span, useS, type SKey } from './strings';
 
 export function SealedLaunch({ address, factory }: { address: Address; factory: Address }) {
   const { s } = useS();
@@ -39,7 +39,9 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
   const phase = phaseAt(l, now);
   const q = quoteOf(c.quote);
   const v = (n: bigint) => `${fmtUnits(n, q)} ${q.symbol}`;
-  const [lo, hi] = totalRange(l);
+  const missed = l.missed;
+  const [lo, most] = totalRange(l);
+  const hi = missed && c.minRaise < most ? c.minRaise : most;
   const ticking = phase === 'upcoming' || phase === 'open';
   const feePct = info.feeBps / 100;
   const image = ipfsUrl(meta.data?.image);
@@ -51,7 +53,7 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
           <div className="row gap">{image && <TokenAvatar symbol={c.symbol} meta={c.meta} size={76} />}<h1>{c.name}</h1></div>
           <div className="meta">
             <span className="tick">${c.symbol}</span><SealedChip phase={phase} /><span>{s('l.sealed')}</span>
-            <span>{s('l.tax', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100 })}</span><span>{s('l.window', { d: fmtDuration(c.duration) })}</span>
+            <span>{s('l.tax', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100 })}</span><span>{s('l.window', { d: span(s, c.duration) })}</span>
           </div>
         </div>
         <div className={`clock ${ticking ? '' : 'done'}`}>
@@ -67,7 +69,7 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
               {phase === 'launched' ? (
                 <><div className="raised"><b>{fmtUnits(l.total, q)}</b></div><div className="of">{s('l.inTotal', { q: q.symbol })}<br />{s('l.fromWallets', { n: l.wallets })}</div></>
               ) : (
-                <><div className="raised sl-shut"><b>{s(phase === 'refunding' ? 'l.missedBig' : 'l.hidden')}</b></div><div className="of">{s(phase === 'refunding' ? 'l.missedOf' : 'l.hiddenOf')}</div></>
+                <><div className="raised sl-shut"><b>{s(phase === 'refunding' ? 'l.missedBig' : 'l.hidden')}</b></div><div className="of">{s(openedLate(l, phase) ? 'l.lateOf' : phase === 'refunding' ? 'l.missedOf' : 'l.hiddenOf')}</div></>
               )}
               <PoolNote l={l} phase={phase} q={q} />
             </div>
@@ -80,14 +82,14 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
           <Track l={l} phase={phase} />
           {phase === 'launched' && <TokenPlate l={l} q={q} feePct={feePct} />}
           <WhoSees l={l} phase={phase} v={v} lo={lo} hi={hi} />
-          {(phase === 'launched' || (phase === 'refunding' && l.rawPhase === 5 && l.reveal !== NO_HANDLE)) && <Check l={l} q={q} v={v} />}
+          {(phase === 'launched' || l.missed) && <Check l={l} q={q} v={v} />}
           <WalletsTable l={l} rows={wallets} phase={phase} v={v} me={me} />
 
           <Plate title={s('k.title')}>
             {meta.data?.description && <p className="explain">{meta.data.description}</p>}
             <dl className="kv">
               <dt>{s('k.supply')}</dt><dd>{s('k.supplyV')}</dd>
-              <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100, d: fmtDuration(c.taxDuration) })}</dd>
+              <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100, d: span(s, c.taxDuration) })}</dd>
               <dt>{s('k.split')}</dt><dd>{([[c.creatorTaxBps, 'k.creator'], [c.burnBps, 'k.burn'], [c.liquidityBps, 'k.lp']] as [number, SKey][]).filter(([b]) => b > 0).map(([b, k]) => s(k, { p: b / 100 })).join(', ')}</dd>
               <dt>{s('k.creatorDep')}</dt><dd>{c.creatorDeposit > 0n ? s('k.creatorDepV', { v: v(c.creatorDeposit), d: fmtDate(l.end + c.creatorLock, lang) }) : s('k.none')}</dd>
               <dt>{s('k.by')}</dt><dd><Addr a={l.creator} /></dd>
@@ -117,7 +119,6 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
   );
 }
 
-const NO_HANDLE = `0x${'0'.repeat(64)}`;
 
 function Addr({ a }: { a: Address }) {
   if (LOCAL) return <span title={a}>{short(a, 6)}</span>;
@@ -146,7 +147,7 @@ function Track({ l, phase }: { l: Sealed; phase: SealedPhase }) {
     launched: ['done', 'done', 'done', 'now'], refunding: ['done', 'done', 'done', 'now exit'],
   };
   const back = phase === 'refunding';
-  const why = l.wallets < l.config.minWallets ? 't.fewer' : l.rawPhase === 5 && l.reveal !== NO_HANDLE ? 't.missed' : 't.late';
+  const why = l.wallets < l.config.minWallets ? 't.fewer' : l.missed ? 't.missed' : 't.late';
   const steps: [string, string][] = [
     [s('t.created'), s('t.by', { who: short(l.creator) })],
     [s('t.open'), s('t.until', { d: fmtDate(l.end, lang) })],
@@ -180,9 +181,9 @@ function WhoSees({ l, phase, v, lo, hi }: { l: Sealed; phase: SealedPhase; v: (n
   const { s } = useS();
   const open: string[] = [s('p.wallets'), s('p.each', { v: v(l.config.envelope) })];
   if (phase === 'launched') open.push(s('p.total', { v: v(l.total) }), s('p.price'));
-  else if (phase === 'refunding') open.push(s('p.nototal'));
+  else if (phase === 'refunding') open.push(s('p.nototal'), ...(openedLate(l, phase) ? [s('p.late')] : []), ...(l.missed ? [s('p.under', { v: v(l.config.minRaise) })] : []));
   else if (l.wallets > 0) open.push(s('p.range', { lo: v(lo), hi: v(hi) }));
-  const shut: string[] = [s('p.amount'), ...(phase === 'launched' ? [s('p.payout')] : [s(phase === 'refunding' ? 'p.sumForever' : 'p.sum')]), s('p.changed')];
+  const shut: string[] = [s('p.amount'), ...(phase === 'launched' ? [s('p.payout')] : openedLate(l, phase) ? [] : [s(phase === 'refunding' ? 'p.sumForever' : 'p.sum')]), s('p.changed')];
   return (
     <Plate title={s('p.title')}>
       <div className="sl-who">

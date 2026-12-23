@@ -29,7 +29,7 @@ const en = {
   'l.opensIn': 'Opens in', 'l.closesIn': 'Closes in', 'l.closed': 'Window closed', 'l.window': 'Window {d}', 'l.tax': 'Tax {b}% / {s}%', 'l.sealed': 'Sealed launch',
   'l.pool': 'The pool', 'l.envelopes': '{n} envelopes', 'l.envelope1': '1 envelope',
   'l.hidden': 'Sealed', 'l.hiddenOf': 'The total is opened\nafter the window', 'l.inTotal': '{q} in total', 'l.fromWallets': 'from {n} wallets',
-  'l.missedBig': 'Closed', 'l.missedOf': 'The total was\nnever opened',
+  'l.missedBig': 'Closed', 'l.missedOf': 'The total was\nnever opened', 'l.lateOf': 'The launch ran\nout of time',
   'note.open': 'Launches if the total is {min} or more and at least {n} wallets take part.', 'note.few': '{n} more wallets needed before this can launch.', 'note.few1': '1 more wallet needed before this can launch.',
   'note.ended': 'The window is over. Anyone can open the total and launch.', 'note.decrypting': 'Waiting for the decrypted total and its proof.',
   'note.launched': 'Everyone paid {price} {q} for 1 million {sym}.', 'note.refunding': 'No launch. Every wallet takes its whole envelope back.', 'note.over': '{pct}% of every commitment was used. The rest is change.',
@@ -41,7 +41,7 @@ const en = {
 
   't.created': 'Created', 't.open': 'Envelopes in', 't.total': 'Total opened', 't.launch': 'Launch', 't.refund': 'Refunds', 't.by': 'by {who}', 't.until': 'until {d}', 't.wait': 'Only the sum', 't.missed': 'Minimum missed', 't.fewer': 'Too few wallets', 't.late': 'Not opened in time', 't.done': 'Token is live on Flap', 't.pending': 'If the minimum is reached', 't.nowOpen': 'Now, by anyone',
 
-  'a.title': 'Your envelope', 'a.inside': 'You committed', 'a.put': 'You put in', 'a.nothing': 'Nothing yet', 'a.secret': 'Sealed', 'a.read': 'Read it back', 'a.readHint': 'Your wallet signs a message to prove the number is yours. No transaction, no gas.',
+  'a.title': 'Your envelope', 'a.inside': 'You committed', 'a.put': 'You put in', 'a.nothing': 'Nothing yet', 'a.none': 'Nothing', 'a.secret': 'Sealed', 'a.read': 'Read it back', 'a.readHint': 'Your wallet signs a message to prove the number is yours. No transaction, no gas.',
   'a.howMuch': 'How much of it do you commit?', 'a.change': 'Change the number inside', 'a.publicLine': 'Everyone sees: {v} from your wallet', 'a.secretLine': 'Only you see: {v} of it counts',
   'a.changeLine': 'Everyone sees that you opened your envelope again, not whether the number went up or down.',
   'a.range': 'Between {min} and {max}. What you do not commit comes back to you after the launch.', 'a.max': 'All',
@@ -61,10 +61,10 @@ const en = {
   'a.creatorClaim': 'Take the creator tokens', 'a.creatorLocked': 'Creator tokens are locked until {d}.',
   'a.wayOut': 'The way out', 'a.wayOutBody': 'No launch by {d} means your whole envelope back. No key holder, creator or team can stop that.',
 
-  's.encrypt': 'Encrypting in your browser', 's.permit': 'Sign to let the launch take the envelope', 's.send': 'Confirm in your wallet', 's.wait': 'Waiting for the block', 's.close': 'Comparing the encrypted total with the minimum', 's.decrypt': 'Zama is decrypting the total', 's.decryptOut': 'Zama is decrypting the amount', 's.launch': 'Launching on Flap', 's.read': 'Sign to prove it is yours', 's.done': 'Done', 's.view': 'View transaction', 's.payout': 'Paying out',
+  's.encrypt': 'Encrypting in your browser, up to 20 seconds', 's.permit': 'Sign to let the launch take the envelope', 's.send': 'Confirm in your wallet', 's.wait': 'Waiting for the block', 's.close': 'Comparing the encrypted total with the minimum', 's.decrypt': 'Zama is decrypting the total', 's.decryptOut': 'Zama is decrypting the amount', 's.launch': 'Launching on Flap', 's.read': 'Sign to prove it is yours', 's.done': 'Done', 's.view': 'View transaction', 's.payout': 'Paying out',
 
   'p.title': 'Who can see what', 'p.public': 'Everyone can see', 'p.sealed': 'Stays sealed',
-  'p.wallets': 'Which wallets take part, and when', 'p.each': 'Each wallet put in {v}', 'p.range': 'The total is between {lo} and {hi}', 'p.total': 'The total: {v}', 'p.price': 'One price for everyone', 'p.nototal': 'That it did not launch',
+  'p.wallets': 'Which wallets take part, and when', 'p.each': 'Each wallet put in {v}', 'p.range': 'The total is between {lo} and {hi}', 'p.total': 'The total: {v}', 'p.price': 'One price for everyone', 'p.nototal': 'That it did not launch', 'p.late': 'The total, if anyone asks Zama for it: the launch opened it but was not finished in time', 'p.under': 'The total was under {v}',
   'p.amount': 'How much each wallet committed', 'p.sum': 'The total, until the window closes', 'p.sumForever': 'The total, for good', 'p.changed': 'Whether a change went up or down', 'p.payout': 'How many tokens and how much change each wallet got',
   'p.limits': 'What this does not hide', 'p.limits1': 'It hides amounts, not wallets.', 'p.limits2': 'If someone controls every other wallet in a launch, the total gives away yours. That is why a launch needs at least {n} wallets.', 'p.limits3': 'Anything you take out of a sealed balance becomes public.', 'p.limits4': 'Zama’s key holders can decrypt if enough of them act together against the rules. No single one can.',
 
@@ -118,7 +118,7 @@ const id: Record<SKey, string> = {
   'l.opensIn': 'Dibuka dalam', 'l.closesIn': 'Ditutup dalam', 'l.closed': 'Window ditutup', 'l.window': 'Window {d}', 'l.tax': 'Pajak {b}% / {s}%', 'l.sealed': 'Launch tersegel',
   'l.pool': 'Pool', 'l.envelopes': '{n} amplop', 'l.envelope1': '1 amplop',
   'l.hidden': 'Tersegel', 'l.hiddenOf': 'Total dibuka\nsetelah window', 'l.inTotal': 'total {q}', 'l.fromWallets': 'dari {n} wallet',
-  'l.missedBig': 'Tertutup', 'l.missedOf': 'Totalnya tidak\npernah dibuka',
+  'l.missedBig': 'Tertutup', 'l.missedOf': 'Totalnya tidak\npernah dibuka', 'l.lateOf': 'Waktu untuk\nlaunch habis',
   'note.open': 'Launch kalau total mencapai {min} atau lebih dan sedikitnya {n} wallet ikut.', 'note.few': 'Butuh {n} wallet lagi supaya bisa launch.', 'note.few1': 'Butuh 1 wallet lagi supaya bisa launch.',
   'note.ended': 'Window selesai. Siapa pun bisa membuka total dan meluncurkan token.', 'note.decrypting': 'Menunggu total yang didekripsi beserta buktinya.',
   'note.launched': 'Semua orang membayar {price} {q} untuk 1 juta {sym}.', 'note.refunding': 'Tidak launch. Setiap wallet mengambil kembali amplopnya utuh.', 'note.over': '{pct}% dari setiap angka terpakai. Sisanya jadi kembalian.',
@@ -130,7 +130,7 @@ const id: Record<SKey, string> = {
 
   't.created': 'Dibuat', 't.open': 'Amplop masuk', 't.total': 'Total dibuka', 't.launch': 'Launch', 't.refund': 'Refund', 't.by': 'oleh {who}', 't.until': 'sampai {d}', 't.wait': 'Hanya jumlahnya', 't.missed': 'Minimum tidak tercapai', 't.fewer': 'Wallet terlalu sedikit', 't.late': 'Tidak dibuka tepat waktu', 't.done': 'Token sudah ada di Flap', 't.pending': 'Kalau minimum tercapai', 't.nowOpen': 'Sekarang, oleh siapa pun',
 
-  'a.title': 'Amplop kamu', 'a.inside': 'Angka di dalamnya', 'a.put': 'Kamu masukkan', 'a.nothing': 'Belum ada', 'a.secret': 'Tersegel', 'a.read': 'Baca lagi', 'a.readHint': 'Wallet kamu menandatangani pesan untuk membuktikan angka itu milikmu. Bukan transaksi, tanpa gas.',
+  'a.title': 'Amplop kamu', 'a.inside': 'Angka di dalamnya', 'a.put': 'Kamu masukkan', 'a.nothing': 'Belum ada', 'a.none': 'Tidak ada', 'a.secret': 'Tersegel', 'a.read': 'Baca lagi', 'a.readHint': 'Wallet kamu menandatangani pesan untuk membuktikan angka itu milikmu. Bukan transaksi, tanpa gas.',
   'a.howMuch': 'Berapa yang mau kamu pakai?', 'a.change': 'Ubah angka di dalamnya', 'a.publicLine': 'Semua orang melihat: {v} dari wallet kamu', 'a.secretLine': 'Hanya kamu yang tahu: {v} yang dihitung',
   'a.changeLine': 'Semua orang melihat kamu membuka amplop lagi, tapi tidak tahu angkanya naik atau turun.',
   'a.range': 'Antara {min} dan {max}. Yang tidak kamu pakai kembali setelah launch.', 'a.max': 'Semua',
@@ -150,10 +150,10 @@ const id: Record<SKey, string> = {
   'a.creatorClaim': 'Ambil token kreator', 'a.creatorLocked': 'Token kreator terkunci sampai {d}.',
   'a.wayOut': 'Jalan keluar', 'a.wayOutBody': 'Kalau tidak launch sampai {d}, amplop kamu kembali utuh. Pemegang kunci, kreator, dan tim tidak bisa menghalanginya.',
 
-  's.encrypt': 'Mengenkripsi di browser kamu', 's.permit': 'Tanda tangani supaya launch bisa mengambil amplop', 's.send': 'Konfirmasi di wallet', 's.wait': 'Menunggu blok', 's.close': 'Membandingkan total terenkripsi dengan minimum', 's.decrypt': 'Zama sedang mendekripsi total', 's.decryptOut': 'Zama sedang mendekripsi jumlahnya', 's.launch': 'Meluncurkan di Flap', 's.read': 'Tanda tangani sebagai bukti milikmu', 's.done': 'Selesai', 's.view': 'Lihat transaksi', 's.payout': 'Membayar',
+  's.encrypt': 'Mengenkripsi di browser kamu, paling lama 20 detik', 's.permit': 'Tanda tangani supaya launch bisa mengambil amplop', 's.send': 'Konfirmasi di wallet', 's.wait': 'Menunggu blok', 's.close': 'Membandingkan total terenkripsi dengan minimum', 's.decrypt': 'Zama sedang mendekripsi total', 's.decryptOut': 'Zama sedang mendekripsi jumlahnya', 's.launch': 'Meluncurkan di Flap', 's.read': 'Tanda tangani sebagai bukti milikmu', 's.done': 'Selesai', 's.view': 'Lihat transaksi', 's.payout': 'Membayar',
 
   'p.title': 'Siapa bisa melihat apa', 'p.public': 'Semua orang bisa melihat', 'p.sealed': 'Tetap tersegel',
-  'p.wallets': 'Wallet mana yang ikut, dan kapan', 'p.each': 'Setiap wallet memasukkan {v}', 'p.range': 'Totalnya antara {lo} dan {hi}', 'p.total': 'Totalnya: {v}', 'p.price': 'Satu harga untuk semua', 'p.nototal': 'Bahwa launch tidak terjadi',
+  'p.wallets': 'Wallet mana yang ikut, dan kapan', 'p.each': 'Setiap wallet memasukkan {v}', 'p.range': 'Totalnya antara {lo} dan {hi}', 'p.total': 'Totalnya: {v}', 'p.price': 'Satu harga untuk semua', 'p.nototal': 'Bahwa launch tidak terjadi', 'p.late': 'Totalnya, kalau ada yang memintanya ke Zama: launch sudah membukanya tapi tidak selesai tepat waktu', 'p.under': 'Totalnya di bawah {v}',
   'p.amount': 'Berapa yang dipakai setiap wallet', 'p.sum': 'Totalnya, sampai window ditutup', 'p.sumForever': 'Totalnya, selamanya', 'p.changed': 'Apakah perubahan angka naik atau turun', 'p.payout': 'Berapa token dan kembalian yang diterima setiap wallet',
   'p.limits': 'Yang tidak disembunyikan', 'p.limits1': 'Yang disembunyikan jumlahnya, bukan wallet-nya.', 'p.limits2': 'Kalau satu orang menguasai semua wallet lain di sebuah launch, totalnya membocorkan angkamu. Karena itu launch butuh sedikitnya {n} wallet.', 'p.limits3': 'Apa pun yang kamu keluarkan dari saldo tersegel jadi publik.', 'p.limits4': 'Pemegang kunci Zama bisa mendekripsi kalau cukup banyak dari mereka bersekongkol melanggar aturan. Satu orang saja tidak bisa.',
 
@@ -188,4 +188,13 @@ export function useS(): { s: S; lang: 'en' | 'id' } {
     return out;
   }, [lang]);
   return { s, lang };
+}
+
+/** A set length of time, without the empty parts: "7 days", "1 hour", "1d 6h". */
+export function span(s: S, sec: number): string {
+  const d = Math.floor(sec / 86_400), h = Math.floor((sec % 86_400) / 3_600), m = Math.floor((sec % 3_600) / 60);
+  if (d && !h && !m) return d === 1 ? s('c.day1') : s('c.day.unit', { n: d });
+  if (h && !d && !m) return h === 1 ? s('c.hour1') : s('c.hour.unit', { n: h });
+  if (m && !d && !h) return s('c.min.unit', { n: m });
+  return [d && `${d}d`, h && `${h}h`, m && `${m}m`].filter(Boolean).join(' ') || `${sec}s`;
 }

@@ -122,6 +122,8 @@ contract SealedLauncher is LauncherBase, IStrategy, ReentrancyGuardTransient {
     Step internal _step;
     bool internal _launching;
     bool public creatorSettled;
+    /// @notice True once a zero was opened: the total was under the minimum and stays sealed.
+    bool public minimumMissed;
     uint32 public walletCount;
     euint64 internal _total;
     /// @notice The only handle that is ever opened to the public. It holds the total, or zero if the minimum was missed.
@@ -316,6 +318,7 @@ contract SealedLauncher is LauncherBase, IStrategy, ReentrancyGuardTransient {
 
         if (clearTotal == 0) {
             _step = Step.Failed;
+            minimumMissed = true;
             emit Failed(true);
             return;
         }

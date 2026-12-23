@@ -12,6 +12,8 @@
 .sl-how p { font-size: 16px; line-height: 1.4; }
 .sl-shut b { font-size: clamp(64px, 7.2vw, 108px); text-transform: uppercase; }
 .pool-top .of { white-space: pre-line; }
+.sl-page .pool-top { padding-bottom: 16px; }
+.sl-page .table td.right .icon { display: inline-block; vertical-align: middle; }
 .sl-who { display: grid; grid-template-columns: 1fr 1fr; }
 .sl-who > div { padding: 16px 18px 16px; }
 .sl-who h3 { font-size: 16px; margin-bottom: 10px; display: flex; gap: 8px; align-items: center; }
@@ -37,6 +39,7 @@
 .sl-flow li { display: flex; align-items: center; gap: 9px; }
 .sl-flow li.now { font-weight: 800; }
 .sl-flow .tx { margin: 0; }
+.dep:not(.is-exit) .sl-flow .tx-ok { color: var(--k); }
 .sl-hold { display: grid; gap: 0; }
 .sl-hold > div { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-top: 3px solid var(--k); }
 .sl-hold dt { font-weight: 800; text-transform: uppercase; font-size: 14px; letter-spacing: 0.03em; }
@@ -56,6 +59,8 @@
   .sl-how li:nth-child(n + 3) { border-top: 4px solid var(--k); }
 }
 @media (max-width: 760px) {
+  .sl-list .pool-cell { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sl-list .pool-cell .mini { flex: none; width: 150px; }
   .sl-how { grid-template-columns: 1fr; border-width: 3px; margin-top: 30px; }
   .sl-how li, .sl-how li:nth-child(3) { display: grid; grid-template-columns: 64px 1fr; gap: 0 14px; border-left: 0; padding: 16px 14px; }
   .sl-how li + li { border-top: 3px solid var(--k); }
