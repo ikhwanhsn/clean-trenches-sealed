@@ -12,7 +12,7 @@ const en = {
   'list.title': 'Sealed launches',
   'list.lead': 'Every wallet puts in the same envelope. How much of it you commit is encrypted in your browser: other depositors, the creator and we cannot read it. When the window closes only the total is opened, and everyone gets the same price.',
   'list.create': 'Create a sealed launch', 'list.empty': 'No sealed launches yet', 'list.emptyBody': 'Create the first one.',
-  'list.none': 'Not deployed on this network yet', 'list.noneBody': 'The sealed contracts have no address here. Run scripts/sealed-local.sh for a local fork, or set the BSC testnet address.',
+  'list.none': 'Not deployed on this network yet', 'list.noneBody': 'You can create and join sealed launches here once the contracts are on this network.',
   'list.col.launch': 'Launch', 'list.col.state': 'Status', 'list.col.pool': 'Pool', 'list.col.wallets': 'Envelopes', 'list.col.time': 'Time',
   'list.sealedTotal': 'Total sealed', 'list.each': '{v} each', 'list.opened': '{v} in total', 'list.never': 'Total never opened',
   'list.opensIn': 'Opens in', 'list.closesIn': 'Closes in', 'list.closed': 'Closed', 'list.more': 'The latest {n} of {total} are listed.',
@@ -101,7 +101,7 @@ const id: Record<SKey, string> = {
   'list.title': 'Launch tersegel',
   'list.lead': 'Semua wallet memasukkan amplop yang sama besar. Berapa yang kamu pakai dari amplop itu dienkripsi di browser kamu: peserta lain, kreator, dan kami tidak bisa membacanya. Setelah window ditutup hanya totalnya yang dibuka, dan semua orang mendapat harga yang sama.',
   'list.create': 'Buat launch tersegel', 'list.empty': 'Belum ada launch tersegel', 'list.emptyBody': 'Buat yang pertama.',
-  'list.none': 'Belum di-deploy di jaringan ini', 'list.noneBody': 'Kontrak tersegel belum punya alamat di sini. Jalankan scripts/sealed-local.sh untuk fork lokal, atau isi alamat BSC testnet.',
+  'list.none': 'Belum di-deploy di jaringan ini', 'list.noneBody': 'Launch tersegel bisa dibuat dan diikuti di sini setelah kontraknya ada di jaringan ini.',
   'list.col.launch': 'Launch', 'list.col.state': 'Status', 'list.col.pool': 'Pool', 'list.col.wallets': 'Amplop', 'list.col.time': 'Waktu',
   'list.sealedTotal': 'Total tersegel', 'list.each': '{v} per wallet', 'list.opened': 'total {v}', 'list.never': 'Total tidak pernah dibuka',
   'list.opensIn': 'Dibuka dalam', 'list.closesIn': 'Ditutup dalam', 'list.closed': 'Ditutup', 'list.more': 'Menampilkan {n} terbaru dari {total}.',
@@ -112,7 +112,7 @@ const id: Record<SKey, string> = {
   'how.3': 'Hanya total yang dibuka', 'how.3b': 'Pemegang kunci Zama mendekripsi satu angka setelah window. Kalau minimum tidak tercapai, yang dibuka adalah nol dan totalnya tertutup selamanya.',
   'how.4': 'Satu launch, satu harga', 'how.4b': 'Satu transaksi membuat token dan pool-nya di Flap. Token dan kembalian dibayar dalam keadaan terenkripsi.',
 
-  'st.upcoming': 'Belum dibuka', 'st.open': 'Dibuka', 'st.ended': 'Siap dibuka totalnya', 'st.decrypting': 'Membuka total', 'st.launched': 'Sudah launch', 'st.refunding': 'Refund dibuka',
+  'st.upcoming': 'Belum dibuka', 'st.open': 'Dibuka', 'st.ended': 'Siap dibuka', 'st.decrypting': 'Membuka total', 'st.launched': 'Sudah launch', 'st.refunding': 'Refund dibuka',
 
   'l.back': 'Launch tersegel', 'l.notFound': 'Ini bukan launch tersegel', 'l.notFoundBody': 'Alamat ini tidak dibuat oleh factory kami. Jangan kirim apa pun ke sana.',
   'l.opensIn': 'Dibuka dalam', 'l.closesIn': 'Ditutup dalam', 'l.closed': 'Window ditutup', 'l.window': 'Window {d}', 'l.tax': 'Pajak {b}% / {s}%', 'l.sealed': 'Launch tersegel',

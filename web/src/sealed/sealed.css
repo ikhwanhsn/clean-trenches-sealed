@@ -12,6 +12,7 @@
 .sl-how p { font-size: 16px; line-height: 1.4; }
 .sl-shut b { font-size: clamp(64px, 7.2vw, 108px); text-transform: uppercase; }
 .pool-top .of { white-space: pre-line; }
+.sl-page .step.exit { display: block; }
 .sl-page .pool-top { padding-bottom: 16px; }
 .sl-page .table td.right .icon { display: inline-block; vertical-align: middle; }
 .sl-who { display: grid; grid-template-columns: 1fr 1fr; }
