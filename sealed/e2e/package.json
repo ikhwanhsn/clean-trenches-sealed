@@ -1,0 +1,21 @@
+{
+  "name": "@clean-trenches/sealed-e2e",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@zama-fhe/sdk": "3.10.0",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "e2e": "tsx src/run.ts",
+    "seed": "tsx src/seed.ts",
+    "keeper": "tsx src/keeper.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}
