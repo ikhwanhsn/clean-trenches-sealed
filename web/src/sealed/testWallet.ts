@@ -19,6 +19,16 @@ function account(make = false) {
 
 interface Tx { to?: Address; data?: Hex; value?: Hex; gas?: Hex; nonce?: Hex }
 
+/** Public RPC nodes can be a few blocks apart, so one may not know yet about gas that just arrived or the last transaction. Both refusals mean nothing was sent. */
+async function whenCaughtUp<T>(send: () => Promise<T>): Promise<T> {
+  for (let left = 5; ; left--) {
+    try { return await send(); } catch (e) {
+      if (!left || !/insufficient funds|exceeds the balance|nonce too low|lower than the current nonce/i.test((e as Error).message)) throw e;
+      await new Promise((r) => setTimeout(r, 1_500));
+    }
+  }
+}
+
 export function testWallet() {
   const provider = {
     async request({ method, params }: { method: string; params?: unknown }): Promise<unknown> {
@@ -31,7 +41,7 @@ export function testWallet() {
       if (!me) throw new Error('No test wallet in this browser.');
       if (method === 'eth_sendTransaction') {
         const t = p[0] as Tx;
-        return client.sendTransaction({ account: me, chain: SEALED_CHAIN, to: t.to, data: t.data, value: t.value ? BigInt(t.value) : 0n, gas: t.gas ? BigInt(t.gas) : undefined });
+        return whenCaughtUp(() => client.sendTransaction({ account: me, chain: SEALED_CHAIN, to: t.to, data: t.data, value: t.value ? BigInt(t.value) : 0n, gas: t.gas ? BigInt(t.gas) : undefined }));
       }
       if (method === 'eth_signTypedData_v4') return me.signTypedData(typeof p[1] === 'string' ? JSON.parse(p[1]) : p[1]);
       if (method === 'personal_sign') return me.signMessage({ message: { raw: p[0] as Hex } });

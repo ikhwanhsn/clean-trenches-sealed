@@ -8,7 +8,7 @@ const BASE = process.argv[2] || 'http://127.0.0.1:5173';
 const SHOTS = process.argv[3];
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
-await page.addInitScript(() => localStorage.setItem('ct.lang', 'en'));
+await page.addInitScript(() => { localStorage.setItem('ct.lang', 'en'); localStorage.setItem('ct.sealedNet', 'local'); });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errors.push(m.text().slice(0, 400)));
@@ -94,7 +94,7 @@ if (await page.locator('.sl-check li.err-text').count()) throw new Error('a chec
 await ok('proof, total, pool and burned liquidity check out');
 
 const visitor = await browser.newPage();
-await visitor.addInitScript(() => localStorage.setItem('ct.lang', 'en'));
+await visitor.addInitScript(() => { localStorage.setItem('ct.lang', 'en'); localStorage.setItem('ct.sealedNet', 'local'); });
 await visitor.goto(page.url());
 await visitor.getByRole('button', { name: 'Check it' }).click();
 await visitor.waitForFunction(() => document.querySelectorAll('.sl-check li.ok-text').length === 4, null, { timeout: T });

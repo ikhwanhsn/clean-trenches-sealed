@@ -4,7 +4,7 @@ import { Loading, Plate, WarnSign } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { fmtDate, short } from '../lib/format';
 import { EXPLORER, LOCAL, setNet } from './net';
-import { fmtUnits, phaseAt, quoteOf, useFactoryInfo, useSealedList, useSealedNow, type Sealed } from './data';
+import { fmtUnits, openedLate, phaseAt, quoteOf, useFactoryInfo, useSealedList, useSealedNow, type Sealed } from './data';
 import { SealedChip } from './List';
 import { useS } from './strings';
 import testnet from './testnet.json';
@@ -13,6 +13,11 @@ interface Run { address: string; txs: { step: string; hash: string }[] }
 const RUNS = testnet.launches as Run[];
 
 const Scan = ({ kind, id }: { kind: 'address' | 'token' | 'tx'; id: string }) => <a className="link" href={`${EXPLORER}/${kind}/${id}`} target="_blank" rel="noreferrer">{short(id, 6)}</a>;
+
+function Source({ id }: { id: string }) {
+  const { s } = useS();
+  return <a className="link" href={`https://repo.sourcify.dev/97/${id}`} target="_blank" rel="noreferrer">{s('pf.source')}</a>;
+}
 
 /** Launches on BSC testnet, read from the chain when the page opens. The local fork never appears here. */
 export function SealedProof({ factory }: { factory: Address | null }) {
@@ -40,7 +45,9 @@ function Live({ factory }: { factory: Address }) {
   const info = useFactoryInfo(factory);
   if (loading) return <Loading />;
   if (error) return <div className="error-box"><b>{s('pf.title')}</b>{error.message.split('\n')[0]}</div>;
-  const rows = [...items].sort((a, b) => b.end - a.end);
+  // Finished launches first: they are the evidence.
+  const rank = (l: Sealed) => (phaseAt(l, now) === 'launched' ? 0 : l.missed ? 1 : 2);
+  const rows = [...items].sort((a, b) => rank(a) - rank(b) || b.end - a.end);
   return (
     <>
       {rows.length === 0 && <div className="blank"><b>{s('pf.none')}</b><span>{s('pf.empty')}</span></div>}
@@ -48,8 +55,8 @@ function Live({ factory }: { factory: Address }) {
       {rows.map((l) => <Entry key={l.address} l={l} now={now} run={RUNS.find((r) => r.address.toLowerCase() === l.address.toLowerCase())} />)}
       <Plate title={s('pf.contracts')}>
         <dl className="kv">
-          <dt>{s('pf.factory')}</dt><dd><Scan kind="address" id={factory} /></dd>
-          {info.implementation && <><dt>{s('pf.impl')}</dt><dd><Scan kind="address" id={info.implementation} /></dd></>}
+          <dt>{s('pf.factory')}</dt><dd className="sl-src"><Scan kind="address" id={factory} /><Source id={factory} /></dd>
+          {info.implementation && <><dt>{s('pf.impl')}</dt><dd className="sl-src"><Scan kind="address" id={info.implementation} /><Source id={info.implementation} /></dd></>}
         </dl>
       </Plate>
     </>
@@ -62,13 +69,14 @@ function Entry({ l, now, run }: { l: Sealed; now: number; run?: Run }) {
   const q = quoteOf(l.config.quote);
   const launched = phase === 'launched';
   const checkable = launched || l.missed;
+  const never = phase === 'refunding' && !l.missed && !openedLate(l, phase);
   return (
     <Plate title={`${l.config.name} ($${l.config.symbol})`} aside={<SealedChip phase={phase} />}>
       <dl className="kv">
         <dt>{s('pf.launch')}</dt><dd><Scan kind="address" id={l.address} /></dd>
         <dt>{s('list.col.wallets')}</dt><dd>{l.wallets} × {fmtUnits(l.config.envelope, q)} {q.symbol}</dd>
         <dt>{s('pf.window')}</dt><dd>{fmtDate(l.end, lang)}</dd>
-        <dt>{s('pf.opened')}</dt><dd>{launched ? `${fmtUnits(l.total, q)} ${q.symbol}` : l.missed ? s('pf.zero') : s('a.secret')}</dd>
+        <dt>{s('pf.opened')}</dt><dd>{launched ? `${fmtUnits(l.total, q)} ${q.symbol}` : l.missed ? s('pf.zero') : s(never ? 'pf.never' : 'a.secret')}</dd>
         {launched && <><dt>{s('pf.token')}</dt><dd><Scan kind="token" id={l.token} /></dd><dt>{s('pf.pool')}</dt><dd><Scan kind="address" id={l.pool} /></dd></>}
       </dl>
       {run && (
@@ -77,7 +85,7 @@ function Entry({ l, now, run }: { l: Sealed; now: number; run?: Run }) {
           <ol className="sl-txs">{run.txs.map((t) => <li key={t.hash}><span>{t.step}</span><Scan kind="tx" id={t.hash} /></li>)}</ol>
         </details>
       )}
-      <div className="table-more"><span>{s(checkable ? 'pf.checkHint' : 'pf.openHint')}</span><Link className="btn btn-sm" to={`/sealed/${l.address}`}>{s(checkable ? 'v.run' : 'pf.open')} <Icon name="arrowRight" /></Link></div>
+      <div className="table-more"><span>{s(checkable ? 'pf.checkHint' : never ? 'pf.neverHint' : 'pf.openHint')}</span><Link className="btn btn-sm" to={`/sealed/${l.address}`}>{s(checkable ? 'v.run' : 'pf.open')} <Icon name="arrowRight" /></Link></div>
     </Plate>
   );
 }

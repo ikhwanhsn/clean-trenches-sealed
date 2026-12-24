@@ -14,6 +14,7 @@
   },
   "scripts": {
     "e2e": "tsx src/run.ts",
+    "testnet:set": "tsx src/set.ts",
     "seed": "tsx src/seed.ts",
     "keeper": "tsx src/keeper.ts",
     "typecheck": "tsc --noEmit"

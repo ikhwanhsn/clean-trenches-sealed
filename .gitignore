@@ -1,4 +1,9 @@
 node_modules/
+dist/
+dist-sealed/
 out/
 cache/
 broadcast/
+.env
+.env.*
+sealed/deployments/local*.json

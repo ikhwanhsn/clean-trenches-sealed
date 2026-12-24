@@ -55,13 +55,14 @@ export function FindTheWhale({ joinPath }: { joinPath: string }) {
   };
   return (
     <div className="wh">
-      <header className="page-title"><div><h1>{s('wh.title')}</h1><p className="lead">{s('wh.lead')}</p></div></header>
+      <header className="page-title">
+        <div><h1>{s('wh.title')}</h1><p className="lead">{s('wh.lead')}</p></div>
+        <div className="wh-switch" role="group" aria-label={s('wh.switch')}>
+          <button type="button" aria-pressed={stage === 'public'} onClick={() => restart('public')}>{s('wh.public')}</button>
+          <button type="button" aria-pressed={stage !== 'public'} onClick={() => stage === 'public' && restart('sealed')}>{s('wh.sealed')}</button>
+        </div>
+      </header>
       <WarnSign title={s('wh.sim')}><p>{s('wh.simBody')}</p></WarnSign>
-
-      <div className="wh-switch" role="group" aria-label={s('wh.switch')}>
-        <button type="button" aria-pressed={stage === 'public'} onClick={() => restart('public')}>{s('wh.public')}</button>
-        <button type="button" aria-pressed={stage !== 'public'} onClick={() => stage === 'public' && restart('sealed')}>{s('wh.sealed')}</button>
-      </div>
 
       <div className="wh-stage">
         <section className="plate">

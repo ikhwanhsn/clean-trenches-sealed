@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/sealed/standalone.tsx", "api", "vite.config.ts"]
+}

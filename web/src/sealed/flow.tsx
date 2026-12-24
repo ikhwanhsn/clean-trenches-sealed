@@ -26,8 +26,8 @@ export function explain(err: unknown, s: S): string {
   if (known) return s(`err.${known}` as SKey, { n: String(named?.args?.[0] ?? '?') });
   const gas = /gas:(off|address|used|empty|busy)/.exec(all)?.[1];
   if (gas) return s(`err.gas.${gas === 'address' ? 'off' : gas}` as SKey);
-  if (/reject|denied|SIGNING_REJECTED/i.test(all)) return s('err.rejected');
   if (/insufficient funds|exceeds the balance/i.test(all)) return s('err.funds');
+  if (/reject|denied|SIGNING_REJECTED/i.test(all)) return s('err.rejected');
   if (/relayer|ENCRYPTION_FAILED|DECRYPTION_FAILED|Failed to fetch/i.test(all)) return s('err.relayer');
   return chain[0]?.shortMessage ?? chain[0]?.message?.split('\n')[0] ?? String(err);
 }

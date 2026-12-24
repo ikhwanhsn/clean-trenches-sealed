@@ -1,0 +1,33 @@
+{
+  "name": "clean-trenches-sealed-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --mode sealed --host 0.0.0.0 --port 5173 --strictPort",
+    "build": "tsc -p tsconfig.sealed.json && vite build --mode sealed",
+    "preview": "vite preview --mode sealed --host 0.0.0.0 --port 5173 --strictPort",
+    "typecheck": "tsc -p tsconfig.sealed.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/big-shoulders-stencil": "^5.3.1",
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@noble/hashes": "^2.5.0",
+    "@tanstack/react-query": "^5.108.8",
+    "@zama-fhe/sdk": "3.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.14",
+    "wagmi": "^2.19.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  },
+  "license": "MIT"
+}
