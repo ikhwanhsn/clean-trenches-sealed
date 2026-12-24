@@ -24,6 +24,8 @@ export function explain(err: unknown, s: S): string {
   const named = chain.find((e) => e.data?.errorName)?.data;
   const known = KNOWN.find((k) => named?.errorName === k || all.includes(`${k}(`));
   if (known) return s(`err.${known}` as SKey, { n: String(named?.args?.[0] ?? '?') });
+  const gas = /gas:(off|address|used|empty|busy)/.exec(all)?.[1];
+  if (gas) return s(`err.gas.${gas === 'address' ? 'off' : gas}` as SKey);
   if (/reject|denied|SIGNING_REJECTED/i.test(all)) return s('err.rejected');
   if (/insufficient funds|exceeds the balance/i.test(all)) return s('err.funds');
   if (/relayer|ENCRYPTION_FAILED|DECRYPTION_FAILED|Failed to fetch/i.test(all)) return s('err.relayer');

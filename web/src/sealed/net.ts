@@ -2,6 +2,7 @@ import { createConfig, createConnector, createStorage, http, injected } from 'wa
 import { bscTestnet } from 'viem/chains';
 import { defineChain, getAddress, type Address, type Chain } from 'viem';
 import testnet from './testnet.json';
+import { testWallet } from './testWallet';
 
 /**
  * Sealed launches run on BSC testnet, where Zama and Flap Pool Launch both are, or on a local fork of it.
@@ -35,6 +36,8 @@ export const EXPLORER = 'https://testnet.bscscan.com';
 export const PORTAL: Address = '0x000042108465206185A077Edc3F3fd2b49060000';
 export const TOKEN_IMPL: Address = '0x7777c57ff7dc441c1715b2e36fa581c48B782222';
 export const TEST_USD: Address = '0x190C989D5665a0e404B444b53CAE9AbCfb600157';
+/** Zama's access list: who may decrypt what. The local fork has its own copy. */
+export const ZAMA_ACL: Address = LOCAL ? '0x50157CFfD6bBFA2DECe204a89ec419c23ef5755D' : '0x9Adac873Ae2f737AF011f0778305Cff0B220ac36';
 /** Three payouts fit into one transaction under Zama's compute limit. */
 export const CLAIM_BATCH = 3;
 
@@ -106,7 +109,7 @@ function localWallet() {
 
 export const sealedWagmi = createConfig({
   chains: [SEALED_CHAIN],
-  connectors: [LOCAL ? localWallet() : injected()],
+  connectors: [LOCAL ? localWallet() : injected(), testWallet()],
   multiInjectedProviderDiscovery: false,
   storage: createStorage({ storage: localStorage, key: `ct.sealed.${NET}` }),
   transports: { [SEALED_CHAIN.id]: http(LOCAL ? `${window.location.origin}${LOCAL_RPC}` : TESTNET_RPC) },

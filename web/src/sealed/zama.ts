@@ -70,6 +70,13 @@ export async function readPrivate(account: Address, items: { handle: Hex; contra
   }
 }
 
+/** Read a number whose holder has let this wallet read it. */
+export async function readShared(account: Address, holder: Address, handle: Hex, contract: Address): Promise<bigint> {
+  const sdk = await zama(account);
+  const r = await sdk.decryption.delegatedDecryptValues([{ encryptedValue: handle, contractAddress: getAddress(contract) }], getAddress(holder));
+  return BigInt(r[handle] as bigint);
+}
+
 /** Ask Zama's key holders for a value the contract has opened to everyone, with their signed proof. */
 export async function readPublic(account: Address | null, handle: Hex): Promise<{ value: bigint; proof: Hex; encoded: Hex }> {
   const sdk = await zama(account);

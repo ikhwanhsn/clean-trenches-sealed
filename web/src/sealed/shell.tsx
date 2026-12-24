@@ -7,12 +7,14 @@ import { Icon } from '../components/Icon';
 import { fmtBnb, fmtDate, short } from '../lib/format';
 import { canSwitchNet, demo, LOCAL, localRpc, NET, SEALED_CHAIN, selectDemo, setNet, type SealedNet } from './net';
 import { useSealedNow } from './data';
+import { TEST_WALLET } from './testWallet';
 import { useS } from './strings';
 
 export function SealedWallet() {
   const { t } = useI18n();
   const { s } = useS();
-  const { address, isConnected, chainId } = useAccount();
+  const { address, isConnected, chainId, connector } = useAccount();
+  const test = connector?.id === TEST_WALLET;
   const { connectors, connect, isPending, error } = useConnect();
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
@@ -32,7 +34,7 @@ export function SealedWallet() {
       </div>
     );
   if (!LOCAL && chainId !== SEALED_CHAIN.id) return <button className="btn btn-primary" onClick={() => switchChain({ chainId: SEALED_CHAIN.id })}>{t('wallet.switch', { chain: SEALED_CHAIN.name })}</button>;
-  if (LOCAL) {
+  if (LOCAL && !test) {
     const { accounts, selected } = demo();
     return (
       <div className="wallet wallet-box">
@@ -47,13 +49,14 @@ export function SealedWallet() {
   return (
     <div className="wallet" ref={ref}>
       <button className="btn-account" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="account">
-        <span>{short(address)}</span><span className="acct-bal">{fmtBnb(bal.data?.value, 3)} BNB</span><Icon name={open ? 'chevronUp' : 'chevronDown'} />
+        <span>{test ? s('tw.name') : short(address)}</span><span className="acct-bal">{fmtBnb(bal.data?.value, test ? 5 : 3)} BNB</span><Icon name={open ? 'chevronUp' : 'chevronDown'} />
       </button>
       {open && (
         <div className="menu">
           <div className="menu-head">{t('wallet.menuTitle')}</div>
           <div className="menu-row"><span>{t('wallet.address')}</span><span className="menu-addr">{short(address)} <CopyButton text={address} /></span></div>
           <div className="menu-row"><span>{t('wallet.network')}</span><span>{SEALED_CHAIN.name}</span></div>
+          {test && <p className="sl-warn">{s('tw.warn')}</p>}
           <button className="menu-item" onClick={() => { disconnect(); setOpen(false); }}>{t('wallet.disconnect')}</button>
         </div>
       )}

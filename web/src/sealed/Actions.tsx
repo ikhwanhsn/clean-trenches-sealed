@@ -10,6 +10,8 @@ import { CLAIM_BATCH, SEALED_CHAIN, sealedWagmi } from './net';
 import { encryptAmount, readPrivate, readPublic, zama } from './zama';
 import { fmtUnits, leastSeal, parse, SHARE_DECIMALS, useMine, type Quote, type Sealed, type SealedPhase } from './data';
 import { FlowStatus, useFlow } from './flow';
+import { ShareNumber } from './Share';
+import { TestWalletGas, TestWalletStart } from './TestWallet';
 import { useS } from './strings';
 
 const usdAbi = parseAbi([
@@ -49,13 +51,15 @@ export function ActionPanel(p: Props) {
         </div>
       )}
       {read.state.status === 'error' && <div className="action"><FlowStatus state={read.state} /></div>}
-      {!me && phase !== 'ended' && phase !== 'decrypting' && <div className="action"><p className="action-note">{s('a.connect')}</p></div>}
+      {!me && phase !== 'ended' && phase !== 'decrypting' && <div className="action"><p className="action-note">{s('a.connect')}</p>{phase === 'open' && <TestWalletStart />}</div>}
+      <TestWalletGas />
       {me && creator && !back && phase !== 'launched' && <div className="action"><p className="action-note"><Icon name="lock" /> {s('a.creator')}</p></div>}
       {me && !creator && phase === 'upcoming' && <div className="action"><p className="action-note"><Icon name="clock" /> {s('a.notYet')}</p></div>}
       {me && !creator && phase === 'open' && mine.ready && <SealForm {...p} me={me} has={mine.has} value={value} />}
       {(phase === 'ended' || phase === 'decrypting') && <OpenTotal {...p} me={me} />}
       {phase === 'launched' && me && <Payout {...p} me={me} has={mine.has} settled={mine.settled} creator={creator} />}
       {back && <Refund {...p} me={me} has={mine.has} settled={mine.settled} creator={creator} />}
+      {me && mine.has && <ShareNumber key={me} l={l} me={me} now={p.now} />}
     </section>
   );
 }

@@ -1,16 +1,10 @@
 import { WagmiProvider } from 'wagmi';
-import { isAddress } from 'viem';
 import { Layout } from '../components/Layout';
-import { Loading } from '../components/ui';
-import { match } from '../lib/router';
-import { LOCAL, sealedWagmi } from './net';
-import { useFactory } from './data';
+import { Link } from '../lib/router';
+import { sealedWagmi } from './net';
 import { useS } from './strings';
 import { SealedNetSelect, SealedTools, SealedWallet } from './shell';
-import { SealedList } from './List';
-import { SealedCreate } from './Create';
-import { SealedLaunch } from './Launch';
-import './sealed.css';
+import { SEALED_NAV, SealedPages, useNotice } from './pages';
 
 /** Everything under /sealed. Has its own chain and wallet, because sealed launches need a network with Zama on it. */
 export default function SealedApp({ path }: { path: string }) {
@@ -24,21 +18,9 @@ export default function SealedApp({ path }: { path: string }) {
 function Shell({ path }: { path: string }) {
   const { s } = useS();
   return (
-    <Layout shell={{ notice: s(LOCAL ? 'banner.local' : 'banner.testnet'), wallet: <SealedWallet />, network: <SealedNetSelect />, tools: <SealedTools /> }}>
-      <Pages path={path} />
+    <Layout shell={{ notice: useNotice(path), wallet: <SealedWallet />, network: <SealedNetSelect />, tools: <SealedTools /> }}>
+      <nav className="sl-nav" aria-label={s('list.title')}>{SEALED_NAV.map(([to, key]) => <Link key={to} to={to} aria-current={path === to ? 'page' : undefined}>{s(key)}</Link>)}</nav>
+      <SealedPages path={path} />
     </Layout>
   );
-}
-
-function Pages({ path }: { path: string }) {
-  const { s } = useS();
-  const factory = useFactory();
-  if (factory.isLoading) return <Loading />;
-  const m = match('/sealed/:address', path);
-  if (!factory.data)
-    return path === '/sealed' ? <SealedList factory={null} /> : <div className="blank"><b>{s('list.none')}</b><span>{s('list.noneBody')}</span></div>;
-  if (path === '/sealed') return <SealedList factory={factory.data} />;
-  if (path === '/sealed/create') return <SealedCreate factory={factory.data} />;
-  if (m && isAddress(m.address)) return <SealedLaunch key={m.address} address={m.address} factory={factory.data} />;
-  return <div className="blank"><b>{s('l.notFound')}</b><span>{s('l.notFoundBody')}</span></div>;
 }

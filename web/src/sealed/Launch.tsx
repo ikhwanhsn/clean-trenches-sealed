@@ -14,6 +14,7 @@ import { fmtUnits, num, openedLate, phaseAt, quoteOf, SHARES, totalRange, useFac
 import { SealedChip } from './List';
 import { SealedGauge } from './Gauge';
 import { ActionPanel } from './Actions';
+import { SharedWithYou } from './Share';
 import { span, useS, type SKey } from './strings';
 
 export function SealedLaunch({ address, factory }: { address: Address; factory: Address }) {
@@ -79,6 +80,7 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
             />
           </section>
 
+          <SharedWithYou l={l} q={q} now={now} />
           <Track l={l} phase={phase} />
           {phase === 'launched' && <TokenPlate l={l} q={q} feePct={feePct} />}
           <WhoSees l={l} phase={phase} v={v} lo={lo} hi={hi} />
