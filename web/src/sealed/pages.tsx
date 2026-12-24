@@ -3,7 +3,7 @@ import { Loading } from '../components/ui';
 import { match } from '../lib/router';
 import { LOCAL } from './net';
 import { phaseAt, useFactory, useSealedList, useSealedNow } from './data';
-import { useS, type SKey } from './strings';
+import { s, type SKey } from './strings';
 import { SealedList } from './List';
 import { SealedCreate } from './Create';
 import { SealedLaunch } from './Launch';
@@ -14,12 +14,10 @@ import './sealed.css';
 export const SEALED_NAV: [string, SKey][] = [['/sealed', 'nav.launches'], ['/sealed/try', 'nav.try'], ['/sealed/proof', 'nav.proof']];
 
 export function useNotice(path: string): string {
-  const { s } = useS();
   return s(path === '/sealed/try' ? 'banner.try' : LOCAL ? 'banner.local' : 'banner.testnet');
 }
 
 export function SealedPages({ path }: { path: string }) {
-  const { s } = useS();
   const factory = useFactory();
   if (path === '/sealed/try') return <Try factory={factory.data ?? null} />;
   if (factory.isLoading) return <Loading />;

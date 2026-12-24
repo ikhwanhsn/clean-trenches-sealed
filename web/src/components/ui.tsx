@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useI18n } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import type { Phase } from '../lib/launches';
 import { fmtClock } from '../lib/format';
 import { GRADE_COLORS, GRADE_INK } from '../lib/indexer';
@@ -11,7 +11,6 @@ import { WarnTriangle } from './Pictogram';
 
 /** The state of a launch as a small sign: blue is the current step, yellow needs an action, green is the way out, red has failed. */
 export function StatusChip({ phase }: { phase: Phase }) {
-  const { t } = useI18n();
   return <span className={`chip chip-${phase}`}>{t(`status.${phase}`)}</span>;
 }
 
@@ -125,12 +124,10 @@ export function WarnSign({ title, children }: { title: ReactNode; children?: Rea
 }
 
 export function Loading() {
-  const { t } = useI18n();
   return <p className="loading"><span className="spinner" /> {t('common.loading')}</p>;
 }
 
 export function CopyButton({ text }: { text: string }) {
-  const { t } = useI18n();
   const [done, setDone] = useState(false);
   return (
     <button

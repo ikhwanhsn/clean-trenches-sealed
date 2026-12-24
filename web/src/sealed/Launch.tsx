@@ -15,10 +15,9 @@ import { SealedChip } from './List';
 import { SealedGauge } from './Gauge';
 import { ActionPanel } from './Actions';
 import { SharedWithYou } from './Share';
-import { span, useS, type SKey } from './strings';
+import { span, s, type SKey } from './strings';
 
 export function SealedLaunch({ address, factory }: { address: Address; factory: Address }) {
-  const { s } = useS();
   const { sealed, loading, unknown } = useSealed(address, factory);
   if (unknown) return <div className="blank"><b>{s('l.notFound')}</b><span>{s('l.notFoundBody')}</span><Link to="/sealed" className="btn">{s('l.back')}</Link></div>;
   if (loading || !sealed) return <Loading />;
@@ -29,7 +28,6 @@ export function SealedLaunch({ address, factory }: { address: Address; factory: 
 const pricePerMillion = (l: Sealed, q: Quote) => (num(l.poolUsed, q) / Number(formatUnits(SHARES, 6))) * 1e6;
 
 function Inner({ l, factory }: { l: Sealed; factory: Address }) {
-  const { s, lang } = useS();
   const now = useSealedNow();
   const { address: me } = useAccount();
   const c = l.config;
@@ -54,11 +52,11 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
           <div className="row gap">{image && <TokenAvatar symbol={c.symbol} meta={c.meta} size={76} />}<h1>{c.name}</h1></div>
           <div className="meta">
             <span className="tick">${c.symbol}</span><SealedChip phase={phase} /><span>{s('l.sealed')}</span>
-            <span>{s('l.tax', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100 })}</span><span>{s('l.window', { d: span(s, c.duration) })}</span>
+            <span>{s('l.tax', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100 })}</span><span>{s('l.window', { d: span(c.duration) })}</span>
           </div>
         </div>
         <div className={`clock ${ticking ? '' : 'done'}`}>
-          {ticking ? <><small>{s(phase === 'open' ? 'l.closesIn' : 'l.opensIn')}</small><b><Countdown to={phase === 'open' ? l.end : l.start} now={now} /></b></> : <><small>{s('l.closed')}</small><b>{fmtDate(l.end, lang)}</b></>}
+          {ticking ? <><small>{s(phase === 'open' ? 'l.closesIn' : 'l.opensIn')}</small><b><Countdown to={phase === 'open' ? l.end : l.start} now={now} /></b></> : <><small>{s('l.closed')}</small><b>{fmtDate(l.end)}</b></>}
         </div>
       </header>
 
@@ -91,9 +89,9 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
             {meta.data?.description && <p className="explain">{meta.data.description}</p>}
             <dl className="kv">
               <dt>{s('k.supply')}</dt><dd>{s('k.supplyV')}</dd>
-              <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100, d: span(s, c.taxDuration) })}</dd>
+              <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100, d: span(c.taxDuration) })}</dd>
               <dt>{s('k.split')}</dt><dd>{([[c.creatorTaxBps, 'k.creator'], [c.burnBps, 'k.burn'], [c.liquidityBps, 'k.lp']] as [number, SKey][]).filter(([b]) => b > 0).map(([b, k]) => s(k, { p: b / 100 })).join(', ')}</dd>
-              <dt>{s('k.creatorDep')}</dt><dd>{c.creatorDeposit > 0n ? s('k.creatorDepV', { v: v(c.creatorDeposit), d: fmtDate(l.end + c.creatorLock, lang) }) : s('k.none')}</dd>
+              <dt>{s('k.creatorDep')}</dt><dd>{c.creatorDeposit > 0n ? s('k.creatorDepV', { v: v(c.creatorDeposit), d: fmtDate(l.end + c.creatorLock) }) : s('k.none')}</dd>
               <dt>{s('k.by')}</dt><dd><Addr a={l.creator} /></dd>
               <dt>{s('k.contract')}</dt><dd><Addr a={l.address} /></dd>
             </dl>
@@ -103,7 +101,7 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
         <aside className="cols-side">
           <ActionPanel key={me ?? 'none'} l={l} phase={phase} q={q} now={now} wallets={wallets} />
           {phase !== 'launched' && phase !== 'refunding' && (
-            <section className="plate exit"><ExitSign /><p><b>{s('a.wayOut')}</b>{s('a.wayOutBody', { d: fmtDate(l.end + 86_400, lang) })}</p></section>
+            <section className="plate exit"><ExitSign /><p><b>{s('a.wayOut')}</b>{s('a.wayOutBody', { d: fmtDate(l.end + 86_400) })}</p></section>
           )}
           <Plate title={s('r.title')}>
             <dl className="kv">
@@ -128,7 +126,6 @@ function Addr({ a }: { a: Address }) {
 }
 
 function PoolNote({ l, phase, q }: { l: Sealed; phase: SealedPhase; q: Quote }) {
-  const { s } = useS();
   const c = l.config;
   if (phase === 'launched') {
     const over = l.poolUsed < l.total ? ` ${s('note.over', { pct: ((num(l.poolUsed, q) / num(l.total, q)) * 100).toFixed(1) })}` : '';
@@ -143,7 +140,6 @@ function PoolNote({ l, phase, q }: { l: Sealed; phase: SealedPhase; q: Quote }) 
 }
 
 function Track({ l, phase }: { l: Sealed; phase: SealedPhase }) {
-  const { s, lang } = useS();
   const at: Record<SealedPhase, string[]> = {
     upcoming: ['now', 'todo', 'todo', 'todo'], open: ['done', 'now', 'todo', 'todo'], ended: ['done', 'done', 'now wait', 'todo'], decrypting: ['done', 'done', 'now wait', 'todo'],
     launched: ['done', 'done', 'done', 'now'], refunding: ['done', 'done', 'done', 'now exit'],
@@ -152,7 +148,7 @@ function Track({ l, phase }: { l: Sealed; phase: SealedPhase }) {
   const why = l.wallets < l.config.minWallets ? 't.fewer' : l.missed ? 't.missed' : 't.late';
   const steps: [string, string][] = [
     [s('t.created'), s('t.by', { who: short(l.creator) })],
-    [s('t.open'), s('t.until', { d: fmtDate(l.end, lang) })],
+    [s('t.open'), s('t.until', { d: fmtDate(l.end) })],
     [s('t.total'), phase === 'ended' || phase === 'decrypting' ? s('t.nowOpen') : back ? s(why) : s('t.wait')],
     [s(back ? 't.refund' : 't.launch'), back ? s('g.back') : phase === 'launched' ? s('t.done') : s('t.pending')],
   ];
@@ -160,7 +156,6 @@ function Track({ l, phase }: { l: Sealed; phase: SealedPhase }) {
 }
 
 function TokenPlate({ l, q, feePct }: { l: Sealed; q: Quote; feePct: number }) {
-  const { s } = useS();
   return (
     <Plate title={s('tk.title', { sym: `$${l.config.symbol}` })}>
       <div className="token-addr">
@@ -180,7 +175,6 @@ function TokenPlate({ l, q, feePct }: { l: Sealed; q: Quote; feePct: number }) {
 }
 
 function WhoSees({ l, phase, v, lo, hi }: { l: Sealed; phase: SealedPhase; v: (n: bigint) => string; lo: bigint; hi: bigint }) {
-  const { s } = useS();
   const open: string[] = [s('p.wallets'), s('p.each', { v: v(l.config.envelope) })];
   if (phase === 'launched') open.push(s('p.total', { v: v(l.total) }), s('p.price'));
   else if (phase === 'refunding') open.push(s('p.nototal'), ...(openedLate(l, phase) ? [s('p.late')] : []), ...(l.missed ? [s('p.under', { v: v(l.config.minRaise) })] : []));
@@ -205,7 +199,6 @@ const pairAbi = parseAbi(['function totalSupply() view returns (uint256)', 'func
 
 /** Repeats the public part of the launch from the reader's own browser: Zama's proof, the total, the pool. */
 function Check({ l, q, v }: { l: Sealed; q: Quote; v: (n: bigint) => string }) {
-  const { s } = useS();
   const { address: me } = useAccount();
   const client = usePublicClient();
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -251,7 +244,6 @@ function Check({ l, q, v }: { l: Sealed; q: Quote; v: (n: bigint) => string }) {
 }
 
 function WalletsTable({ l, rows, phase, v, me }: { l: Sealed; rows: { address: Address; settled: boolean }[]; phase: SealedPhase; v: (n: bigint) => string; me?: Address }) {
-  const { s } = useS();
   const [all, setAll] = useState(false);
   const dep = l.config.creatorDeposit;
   if (rows.length === 0 && dep === 0n) return null;

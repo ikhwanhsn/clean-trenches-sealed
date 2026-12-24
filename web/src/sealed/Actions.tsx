@@ -12,7 +12,7 @@ import { fmtUnits, leastSeal, parse, SHARE_DECIMALS, useMine, type Quote, type S
 import { FlowStatus, useFlow } from './flow';
 import { ShareNumber } from './Share';
 import { TestWalletGas, TestWalletStart } from './TestWallet';
-import { useS } from './strings';
+import { s } from './strings';
 
 const usdAbi = parseAbi([
   'function mint(address,uint256)', 'function balanceOf(address) view returns (uint256)', 'function nonces(address) view returns (uint256)', 'function name() view returns (string)',
@@ -26,7 +26,6 @@ const known = new Map<Hex, bigint>();
 
 export function ActionPanel(p: Props) {
   const { l, phase, q } = p;
-  const { s } = useS();
   const { address: me } = useAccount();
   const mine = useMine(l, me);
   const [, bump] = useState(0);
@@ -65,7 +64,6 @@ export function ActionPanel(p: Props) {
 }
 
 function SealForm({ l, q, me, has, value }: Props & { me: Address; has: boolean; value?: bigint }) {
-  const { s } = useS();
   const c = l.config;
   const least = leastSeal(c.envelope);
   const wanted = c.envelope * l.quoteRate;
@@ -145,7 +143,6 @@ function SealForm({ l, q, me, has, value }: Props & { me: Address; has: boolean;
 }
 
 function OpenTotal({ l, phase, me }: Props & { me?: Address }) {
-  const { s, lang } = useS();
   const flow = useFlow();
   const L = { address: l.address, abi: sealedLauncherAbi } as const;
   const go = () =>
@@ -166,7 +163,7 @@ function OpenTotal({ l, phase, me }: Props & { me?: Address }) {
       <p className="action-note">{s('a.openBody')}</p>
       <button className="btn btn-lg btn-block btn-accent" disabled={!me || flow.busy} onClick={() => void go()}>{s(phase === 'ended' ? 'a.open' : 'a.finish')}</button>
       {!me && <p className="hint">{s('a.connect')}</p>}
-      <p className="hint">{s('a.deadline', { d: fmtDate(l.end + 86_400, lang) })}</p>
+      <p className="hint">{s('a.deadline', { d: fmtDate(l.end + 86_400) })}</p>
       <FlowStatus state={flow.state} />
     </div>
   );
@@ -176,7 +173,6 @@ const batches = <T,>(list: T[], n: number) => Array.from({ length: Math.ceil(lis
 
 function Payout(p: Props & { me: Address; has: boolean; settled: boolean; creator: boolean }) {
   const { l, me, has, settled, creator, wallets, now } = p;
-  const { s, lang } = useS();
   const flow = useFlow();
   const all = useFlow();
   const L = { address: l.address, abi: sealedLauncherAbi } as const;
@@ -187,7 +183,7 @@ function Payout(p: Props & { me: Address; has: boolean; settled: boolean; creato
       {creator ? (
         l.config.creatorDeposit > 0n && !l.creatorSettled && (
           <div className="action">
-            {now < unlock ? <p className="action-note"><Icon name="lock" /> {s('a.creatorLocked', { d: fmtDate(unlock, lang) })}</p> : (
+            {now < unlock ? <p className="action-note"><Icon name="lock" /> {s('a.creatorLocked', { d: fmtDate(unlock) })}</p> : (
               <button className="btn btn-lg btn-block btn-accent" disabled={flow.busy} onClick={() => void flow.run(async (r) => { await r.tx({ ...L, functionName: 'claimCreator' }); })}>{s('a.creatorClaim')}</button>
             )}
             <FlowStatus state={flow.state} />
@@ -214,7 +210,6 @@ function Payout(p: Props & { me: Address; has: boolean; settled: boolean; creato
 
 /** The two encrypted balances a launch leaves behind, and the way to turn them into plain tokens. */
 function Holdings({ l, q, me }: Props & { me: Address }) {
-  const { s } = useS();
   const read = useFlow();
   const [, bump] = useState(0);
   const r = useReadContracts({
@@ -257,7 +252,6 @@ function Holdings({ l, q, me }: Props & { me: Address }) {
 }
 
 function TakeOut({ asset, me, fresh, balance, open, decimals, unit, title, hint }: { asset: Address; me: Address; fresh: boolean; balance: bigint; open: Hex[]; decimals: number; unit: string; title: string; hint: string }) {
-  const { s } = useS();
   const flow = useFlow();
   const [text, setText] = useState('');
   const A = { address: asset, abi: sealedAssetAbi } as const;
@@ -299,7 +293,6 @@ function TakeOut({ asset, me, fresh, balance, open, decimals, unit, title, hint 
 }
 
 function Refund({ l, q, me, has, settled, creator, wallets }: Props & { me?: Address; has: boolean; settled: boolean; creator: boolean }) {
-  const { s } = useS();
   const flow = useFlow();
   const all = useFlow();
   const L = { address: l.address, abi: sealedLauncherAbi } as const;

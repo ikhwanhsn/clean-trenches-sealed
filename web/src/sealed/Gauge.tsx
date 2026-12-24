@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { ExitSignBody, Person } from '../components/Pictogram';
 import type { SealedPhase } from './data';
-import { useS } from './strings';
+import { s } from './strings';
 
 /**
  * The trench gauge for a pool nobody can read. Every wallet stands on the same closed envelope. Under the floor, instead of
@@ -32,7 +32,6 @@ function tick(max: number, n: number) {
 }
 
 function Drawing({ g, wallets, me, lo, hi, min, max, total, used, unit, phase, label, only }: SealedGaugeProps & { g: Geo; label: string; only?: boolean }) {
-  const { s } = useS();
   const uid = useId().replace(/:/g, '');
   const { W, H, L, top, floor, eh, fs } = g;
   const R = W - L, inner = R - L;
@@ -174,7 +173,6 @@ function Drawing({ g, wallets, me, lo, hi, min, max, total, used, unit, phase, l
 }
 
 export function SealedGauge(p: SealedGaugeProps) {
-  const { s } = useS();
   if (!(p.max > 0)) return null;
   const v = (n: number) => `${short(n)} ${p.unit}`;
   const label = p.phase === 'launched' ? s('g.ariaDone', { total: v(p.total), n: p.wallets }) : p.phase === 'refunding' ? s('g.ariaBack', { n: p.wallets, e: v(p.envelope) }) : s('g.aria', { n: p.wallets, e: v(p.envelope), lo: v(p.lo), hi: v(p.hi), min: v(p.min), max: v(p.max) });

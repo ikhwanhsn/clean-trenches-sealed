@@ -61,9 +61,6 @@ code { font-family: var(--sans); font-weight: 700; overflow-wrap: anywhere; }
 .nav a.on { background: var(--k); color: var(--y); }
 .nav .nav-s { display: none; }
 .head-right { display: flex; align-items: center; gap: 12px; margin-left: auto; min-width: 0; }
-.lang { display: flex; flex: none; border: 3px solid var(--k); border-radius: 6px; overflow: hidden; }
-.lang button { background: transparent; border: 0; padding: 6px 9px 4px; font-weight: 800; font-size: 14px; cursor: pointer; line-height: 1.2; }
-.lang button[aria-pressed='true'] { background: var(--k); color: var(--y); }
 
 /* ── wallet ── */
 .wallet { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -642,7 +639,6 @@ input[type='file']::file-selector-button { background: var(--k); color: var(--y)
   .nav a { padding-inline: 9px; letter-spacing: 0.02em; flex: 1 0 auto; }
   .nav .nav-l { display: none; }
   .nav .nav-s { display: inline; }
-  .lang button { padding: 6px 7px 4px; }
   .acct-bal { display: none; }
   .acct-select { max-width: 132px; }
   .wallet-box { padding-left: 8px; height: 40px; }

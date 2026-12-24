@@ -6,7 +6,7 @@ import { fmtDate, short } from '../lib/format';
 import { EXPLORER, LOCAL, setNet } from './net';
 import { fmtUnits, openedLate, phaseAt, quoteOf, useFactoryInfo, useSealedList, useSealedNow, type Sealed } from './data';
 import { SealedChip } from './List';
-import { useS } from './strings';
+import { s } from './strings';
 import testnet from './testnet.json';
 
 interface Run { address: string; txs: { step: string; hash: string }[] }
@@ -15,13 +15,11 @@ const RUNS = testnet.launches as Run[];
 const Scan = ({ kind, id }: { kind: 'address' | 'token' | 'tx'; id: string }) => <a className="link" href={`${EXPLORER}/${kind}/${id}`} target="_blank" rel="noreferrer">{short(id, 6)}</a>;
 
 function Source({ id }: { id: string }) {
-  const { s } = useS();
   return <a className="link" href={`https://repo.sourcify.dev/97/${id}`} target="_blank" rel="noreferrer">{s('pf.source')}</a>;
 }
 
 /** Launches on BSC testnet, read from the chain when the page opens. The local fork never appears here. */
 export function SealedProof({ factory }: { factory: Address | null }) {
-  const { s } = useS();
   useTitle(s('pf.title'));
   return (
     <div className="sl-proof">
@@ -39,7 +37,6 @@ export function SealedProof({ factory }: { factory: Address | null }) {
 }
 
 function Live({ factory }: { factory: Address }) {
-  const { s } = useS();
   const now = useSealedNow();
   const { items, loading, error } = useSealedList(factory);
   const info = useFactoryInfo(factory);
@@ -64,7 +61,6 @@ function Live({ factory }: { factory: Address }) {
 }
 
 function Entry({ l, now, run }: { l: Sealed; now: number; run?: Run }) {
-  const { s, lang } = useS();
   const phase = phaseAt(l, now);
   const q = quoteOf(l.config.quote);
   const launched = phase === 'launched';
@@ -75,7 +71,7 @@ function Entry({ l, now, run }: { l: Sealed; now: number; run?: Run }) {
       <dl className="kv">
         <dt>{s('pf.launch')}</dt><dd><Scan kind="address" id={l.address} /></dd>
         <dt>{s('list.col.wallets')}</dt><dd>{l.wallets} × {fmtUnits(l.config.envelope, q)} {q.symbol}</dd>
-        <dt>{s('pf.window')}</dt><dd>{fmtDate(l.end, lang)}</dd>
+        <dt>{s('pf.window')}</dt><dd>{fmtDate(l.end)}</dd>
         <dt>{s('pf.opened')}</dt><dd>{launched ? `${fmtUnits(l.total, q)} ${q.symbol}` : l.missed ? s('pf.zero') : s(never ? 'pf.never' : 'a.secret')}</dd>
         {launched && <><dt>{s('pf.token')}</dt><dd><Scan kind="token" id={l.token} /></dd><dt>{s('pf.pool')}</dt><dd><Scan kind="address" id={l.pool} /></dd></>}
       </dl>

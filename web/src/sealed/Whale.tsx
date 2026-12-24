@@ -3,7 +3,7 @@ import { Link, useTitle } from '../lib/router';
 import { Person } from '../components/Pictogram';
 import { Icon } from '../components/Icon';
 import { Plate, WarnSign } from '../components/ui';
-import { useS, type SKey } from './strings';
+import { s, type SKey } from './strings';
 
 /** A walkthrough without a wallet. Everything on this page is made up in the browser, and the page says so. */
 const ENVELOPE = 1_000;
@@ -21,7 +21,6 @@ const usd = (n: number) => n.toLocaleString('en-US');
 
 interface ColumnProps { name: string; amount: number; open: boolean; picked: boolean; onPick?: () => void; label: string; note?: string }
 function Column({ name, amount, open, picked, onPick, label, note }: ColumnProps) {
-  const { s } = useS();
   // Public: the block is as high as the deposit. Sealed: everyone stands on the same envelope.
   const height = open ? 8 + (amount / ENVELOPE) * 150 : 64;
   const body = (
@@ -39,7 +38,6 @@ function Column({ name, amount, open, picked, onPick, label, note }: ColumnProps
 }
 
 export function FindTheWhale({ joinPath }: { joinPath: string }) {
-  const { s } = useS();
   useTitle(s('wh.title'));
   const [stage, setStage] = useState<Stage>('public');
   const [amounts, setAmounts] = useState(deal);

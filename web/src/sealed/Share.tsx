@@ -9,7 +9,7 @@ import { ZAMA_ACL } from './net';
 import { readShared } from './zama';
 import { fmtUnits, type Quote, type Sealed } from './data';
 import { FlowStatus, useFlow } from './flow';
-import { useS } from './strings';
+import { s } from './strings';
 
 /** Zama's access list. A holder can let one more address decrypt what the holder may decrypt in one contract, until a date. */
 const acl = parseAbi([
@@ -21,7 +21,6 @@ const DAY = 86_400;
 
 /** The holder's side: let one address read your number in this launch, and take it back. */
 export function ShareNumber({ l, me, now }: { l: Sealed; me: Address; now: number }) {
-  const { s, lang } = useS();
   const memory = `ct.shared.${l.address}.${me}`.toLowerCase();
   const [text, setText] = useState(() => localStorage.getItem(memory) ?? '');
   const [days, setDays] = useState(7);
@@ -39,7 +38,7 @@ export function ShareNumber({ l, me, now }: { l: Sealed; me: Address; now: numbe
       <label className="field"><span className="field-label">{s('sh.who')}</span><input value={text} placeholder="0x" autoComplete="off" spellCheck={false} onChange={(e) => { setText(e.target.value); flow.reset(); }} /></label>
       {active ? (
         <>
-          <p className="action-note"><Icon name="check" /> {s('sh.active', { who: short(who), d: fmtDate(Number(until.data), lang) })}</p>
+          <p className="action-note"><Icon name="check" /> {s('sh.active', { who: short(who), d: fmtDate(Number(until.data)) })}</p>
           <p className="hint">{s('sh.link')} <CopyButton text={link} /></p>
           <button className="btn btn-block" disabled={flow.busy} onClick={() => void flow.run(async (r) => { await r.tx({ ...A, functionName: 'revokeDelegationForUserDecryption', args: [who, l.address] }); localStorage.removeItem(memory); })}>{s('sh.revoke')}</button>
           <p className="hint">{s('sh.revokeHint')}</p>
@@ -65,7 +64,6 @@ export function SharedWithYou({ l, q, now }: { l: Sealed; q: Quote; now: number 
 }
 
 function Shared({ l, q, now, me, holder }: { l: Sealed; q: Quote; now: number; me?: Address; holder: Address }) {
-  const { s } = useS();
   const flow = useFlow();
   const [value, setValue] = useState<bigint>();
   const handle = useReadContract({ address: l.address, abi: sealedLauncherAbi, functionName: 'sealedAmountOf', args: [holder] });

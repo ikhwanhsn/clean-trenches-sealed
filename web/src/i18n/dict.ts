@@ -1,11 +1,9 @@
-import { marketEn, marketId } from './market';
-/** All UI strings. `id` must have exactly the same keys as `en` (enforced by the type).
- *  Voice (BRAND.md): say what happens, in the order it happens, with the number. */
-export const en = {
-  ...marketEn,
+import { marketText } from './market';
+/** All texts of the interface, in English. Voice (BRAND.md): say what happens, in the order it happens, with the number. */
+export const text = {
+  ...marketText,
   'nav.launches': 'Launches',
   'nav.label': 'Main',
-  'lang.label': 'Language',
   'banner.tab': 'Caution',
   'banner.testnet': 'BSC testnet. Test BNB only. The contracts are unaudited and not on mainnet.',
   'mode.label': 'Network',
@@ -43,46 +41,4 @@ export const en = {
   'err.badConfig': 'These launch settings are not valid (code {code}).',
   'err.userRejected': 'Transaction rejected.',
 } as const;
-export type DictKey = keyof typeof en;
-export const id: Record<DictKey, string> = {
-  ...marketId,
-  'nav.launches': 'Peluncuran',
-  'nav.label': 'Utama',
-  'lang.label': 'Bahasa',
-  'banner.tab': 'Perhatian',
-  'banner.testnet': 'BSC testnet. Hanya BNB uji coba. Kontrak belum diaudit dan belum ada di mainnet.',
-  'mode.label': 'Jaringan',
-  'footer.unaudited': 'Perhatian: kontrak belum diaudit dan belum ada di mainnet.',
-  'footer.noAdmin': 'Audit eksternal wajib sebelum deploy ke mainnet. Kontrak tidak punya kunci admin dan tidak bisa di-upgrade: dana hanya bisa kembali ke penyetor atau masuk ke peluncuran di Flap. Token meme sangat fluktuatif dan kebanyakan berakhir di nol.',
-  'footer.independent': 'Proyek independen. Tidak berafiliasi dengan dan tidak didukung oleh Flap, BNB Chain, Binance, atau PancakeSwap.',
-  'wallet.connect': 'Hubungkan dompet',
-  'wallet.disconnect': 'Putuskan',
-  'wallet.treasury': 'treasury',
-  'wallet.switch': 'Pindah ke {chain}',
-  'wallet.noInjected': 'Dompet browser tidak ditemukan. Pasang MetaMask atau Rabby.',
-  'wallet.menuTitle': 'Dompet',
-  'wallet.address': 'Alamat',
-  'wallet.network': 'Jaringan',
-  'dev.chainTime': 'Waktu chain',
-  'common.loading': 'Memuat…',
-  'common.copy': 'Salin',
-  'common.copied': 'Tersalin',
-  'status.upcoming': 'Belum dibuka',
-  'status.live': 'Setoran dibuka',
-  'status.ready': 'Siap diluncurkan',
-  'status.refundable': 'Refund dibuka',
-  'status.launched': 'Sudah meluncur',
-  'status.failed': 'Gagal',
-  'err.notOpen': 'Peluncuran ini tidak sedang dibuka.',
-  'err.windowClosed': 'Jendela setoran sudah ditutup atau dana sudah penuh.',
-  'err.windowNotStarted': 'Setoran belum dibuka.',
-  'err.capExceeded': 'Jumlah itu melebihi batas dompetmu atau sisa ruang di dana.',
-  'err.gateNotMet': 'Token syarat yang kamu pegang belum cukup.',
-  'err.tooEarly': 'Terlalu cepat. Jendela belum ditutup.',
-  'err.nothingToClaim': 'Tidak ada yang bisa diklaim.',
-  'err.creatorLocked': 'Token kreator masih terkunci.',
-  'err.creatorCannotDeposit': 'Kreator tidak bisa setor.',
-  'err.launchMismatch': 'Portal membuat alamat token yang berbeda, jadi peluncuran dibatalkan.',
-  'err.badConfig': 'Pengaturan peluncuran ini tidak valid (kode {code}).',
-  'err.userRejected': 'Transaksi ditolak.',
-};
+export type DictKey = keyof typeof text;

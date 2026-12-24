@@ -78,7 +78,7 @@ Scale: 14 (small print), 16, 18 (text), 22, 28, then headlines from 40 up to abo
 
 ## Voice
 
-Say what happens, in the order it happens, with the number. Write the way a site sign or a foreman would: short, literal, no slogans. English and Bahasa Indonesia carry the same facts in the app; the landing page is English only.
+Say what happens, in the order it happens, with the number. Write the way a site sign or a foreman would: short, literal, no slogans. The app and the landing page are in English.
 
 | We write | We do not write |
 |---|---|

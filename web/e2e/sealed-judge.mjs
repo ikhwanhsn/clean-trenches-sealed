@@ -10,9 +10,9 @@ const browser = await chromium.launch();
 const errors = [];
 const T = 60_000;
 let step = 0;
-async function open(size = { width: 1360, height: 900 }, lang = 'en') {
-  const ctx = await browser.newContext({ viewport: size });
-  await ctx.addInitScript((l) => { localStorage.setItem('ct.lang', l); localStorage.setItem('ct.sealedNet', 'local'); }, lang);
+async function open(size = { width: 1360, height: 900 }, locale = 'en-US') {
+  const ctx = await browser.newContext({ viewport: size, locale });
+  await ctx.addInitScript(() => { localStorage.setItem('ct.lang', 'id'); localStorage.setItem('ct.sealedNet', 'local'); });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errors.push(m.text().slice(0, 300)));
@@ -89,15 +89,15 @@ await page.getByText('You are on the local fork').waitFor({ timeout: T });
 need((await page.locator('.kv').count()) === 0, 'fork launches must not be listed as proof');
 ok('the proof page shows nothing from the local fork');
 
-const phone = await open({ width: 390, height: 844 }, 'id');
+const phone = await open({ width: 390, height: 844 }, 'id-ID');
 await phone.goto(`${BASE}/sealed/try`);
 await phone.locator('.wh-col').first().waitFor({ timeout: T });
 await shot(phone, 'whale-m-1');
-await phone.getByRole('button', { name: 'Segel depositnya' }).click();
+await phone.getByRole('button', { name: 'Seal the deposits' }).click();
 await phone.waitForTimeout(600);
 await shot(phone, 'whale-m-2');
 need((await phone.evaluate(() => document.documentElement.scrollWidth)) <= 390, 'the page is wider than the phone');
-ok('fits a phone, in Indonesian');
+ok('fits a phone, in English on an Indonesian browser');
 
 await browser.close();
 if (errors.length) { console.error('page errors:', errors); process.exit(1); }

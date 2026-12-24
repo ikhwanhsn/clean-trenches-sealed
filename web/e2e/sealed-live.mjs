@@ -9,7 +9,7 @@ const T = 120_000;
 const errors = [];
 const visitor = async () => {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
-  await ctx.addInitScript(() => { localStorage.setItem('ct.lang', 'en'); localStorage.setItem('ct.sealedNet', 'testnet'); });
+  await ctx.addInitScript(() => { localStorage.setItem('ct.sealedNet', 'testnet'); });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)));

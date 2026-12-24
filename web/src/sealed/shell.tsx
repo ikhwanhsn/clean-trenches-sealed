@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAccount, useBalance, useConnect, useDisconnect, useSwitchChain } from 'wagmi';
 import { useQueryClient } from '@tanstack/react-query';
-import { useI18n } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import { CopyButton } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { fmtBnb, fmtDate, short } from '../lib/format';
 import { canSwitchNet, demo, LOCAL, localRpc, NET, SEALED_CHAIN, selectDemo, setNet, type SealedNet } from './net';
 import { useSealedNow } from './data';
 import { TEST_WALLET } from './testWallet';
-import { useS } from './strings';
+import { s } from './strings';
 
 export function SealedWallet() {
-  const { t } = useI18n();
-  const { s } = useS();
   const { address, isConnected, chainId, connector } = useAccount();
   const test = connector?.id === TEST_WALLET;
   const { connectors, connect, isPending, error } = useConnect();
@@ -65,8 +63,6 @@ export function SealedWallet() {
 }
 
 export function SealedNetSelect() {
-  const { t } = useI18n();
-  const { s } = useS();
   if (!canSwitchNet) return <span>{SEALED_CHAIN.name}</span>;
   return (
     <label>
@@ -81,8 +77,6 @@ export function SealedNetSelect() {
 
 /** Local fork only: move the chain clock, so a whole launch can be walked through in a minute. */
 export function SealedTools() {
-  const { s, lang } = useS();
-  const { t } = useI18n();
   const qc = useQueryClient();
   const now = useSealedNow();
   const [msg, setMsg] = useState('');
@@ -99,7 +93,7 @@ export function SealedTools() {
       <button className="devtools-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}><span>{s('tools.title')}</span> <Icon name={open ? 'chevronDown' : 'chevronUp'} /></button>
       {open && (
         <div className="devtools-body">
-          <div className="clock-line"><b>{t('dev.chainTime')}</b>{fmtDate(now, lang)}</div>
+          <div className="clock-line"><b>{t('dev.chainTime')}</b>{fmtDate(now)}</div>
           <div className="ff" role="group" aria-label={s('tools.move')}>
             {([['+10m', 600], ['+1h', 3600], ['+1d', 86_400], ['+7d', 604_800]] as const).map(([l, n]) => <button key={l} className="btn btn-sm" onClick={() => void move(n, l)}>{l}</button>)}
           </div>

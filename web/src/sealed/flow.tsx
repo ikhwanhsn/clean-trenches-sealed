@@ -4,7 +4,7 @@ import { getAccount, getPublicClient, simulateContract, waitForTransactionReceip
 import type { Address, Hash, TransactionReceipt } from 'viem';
 import { Icon } from '../components/Icon';
 import { EXPLORER, LOCAL, sealedWagmi } from './net';
-import { useS, type S, type SKey } from './strings';
+import { s, type SKey } from './strings';
 
 export interface FlowState { status: 'idle' | 'running' | 'done' | 'error'; steps: SKey[]; hash?: Hash; error?: string }
 export interface Call { address: Address; abi: readonly unknown[]; functionName: string; args?: readonly unknown[]; value?: bigint }
@@ -17,7 +17,7 @@ export interface Runner {
 
 const KNOWN = ['NotOpen', 'CreatorCannotSeal', 'GateNotMet', 'TooEarly', 'TooLate', 'WrongStep', 'CreatorLocked', 'NothingToClaim', 'BadConfig', 'UnknownUnwrap'] as const;
 
-export function explain(err: unknown, s: S): string {
+export function explain(err: unknown): string {
   const chain: { name?: string; message?: string; shortMessage?: string; data?: { errorName?: string; args?: unknown[] }; code?: string | number }[] = [];
   for (let e = err as { cause?: unknown } | undefined; e && chain.length < 8; e = e.cause as typeof e) chain.push(e as never);
   const all = chain.map((e) => `${e.name ?? ''} ${e.code ?? ''} ${e.message ?? ''}`).join('\n');
@@ -35,7 +35,6 @@ export function explain(err: unknown, s: S): string {
 /** Several steps (encrypt, sign, send, wait for Zama) behind one button. */
 export function useFlow() {
   const qc = useQueryClient();
-  const { s } = useS();
   const [state, setState] = useState<FlowState>({ status: 'idle', steps: [] });
 
   async function run(body: (r: Runner) => Promise<void>): Promise<boolean> {
@@ -61,7 +60,7 @@ export function useFlow() {
       return true;
     } catch (err) {
       console.error(err);
-      setState((p) => ({ ...p, status: 'error', error: explain(err, s) }));
+      setState((p) => ({ ...p, status: 'error', error: explain(err) }));
       void qc.invalidateQueries();
       return false;
     }
@@ -70,7 +69,6 @@ export function useFlow() {
 }
 
 export function FlowStatus({ state, done }: { state: FlowState; done?: string }) {
-  const { s } = useS();
   if (state.status === 'idle') return null;
   return (
     <div className="sl-flow" role="status">

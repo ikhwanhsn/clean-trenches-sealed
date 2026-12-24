@@ -4,11 +4,10 @@ import { CopyButton } from '../components/ui';
 import { sealedWagmi } from './net';
 import { askForGas, TEST_WALLET } from './testWallet';
 import { FlowStatus, useFlow } from './flow';
-import { useS } from './strings';
+import { s } from './strings';
 
 /** For visitors without a wallet: makes a test wallet in this browser and gives it gas, behind one button. */
 export function TestWalletStart() {
-  const { s } = useS();
   const { connectAsync, connectors } = useConnect();
   const flow = useFlow();
   const connector = connectors.find((c) => c.id === TEST_WALLET);
@@ -24,7 +23,6 @@ export function TestWalletStart() {
 
 /** Shown while the test wallet cannot pay for a transaction yet. */
 export function TestWalletGas() {
-  const { s } = useS();
   const { address, connector } = useAccount();
   const flow = useFlow();
   const bal = useBalance({ address, query: { refetchInterval: 5_000 } });

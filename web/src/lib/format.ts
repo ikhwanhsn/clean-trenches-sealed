@@ -42,16 +42,16 @@ export function fmtClock(sec: number): string {
   return `${pad(m)}:${pad(s % 60)}`;
 }
 
-export function fmtDate(ts: number | bigint, lang: string): string {
-  return new Date(Number(ts) * 1000).toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB', {
+export function fmtDate(ts: number | bigint): string {
+  return new Date(Number(ts) * 1000).toLocaleString('en-GB', {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
 }
 
 /** Day, month and time without the year, for lists. */
-export function fmtDateShort(ts: number | bigint, lang: string): string {
-  return new Date(Number(ts) * 1000).toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB', {
+export function fmtDateShort(ts: number | bigint): string {
+  return new Date(Number(ts) * 1000).toLocaleString('en-GB', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

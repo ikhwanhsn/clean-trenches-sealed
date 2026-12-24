@@ -6,10 +6,9 @@ import { fmtDateShort, short } from '../lib/format';
 import { fmtUnits, num, openedLate, phaseAt, quoteOf, useSealedList, useSealedNow, type Sealed, type SealedPhase } from './data';
 import { SealedMini } from './Gauge';
 import { SealPicto } from './Pictos';
-import { useS } from './strings';
+import { s } from './strings';
 
 export function SealedChip({ phase }: { phase: SealedPhase }) {
-  const { s } = useS();
   const look = { upcoming: 'upcoming', open: 'live', ended: 'ready', decrypting: 'ready', launched: 'launched', refunding: 'refundable' }[phase];
   return <span className={`chip chip-${look}`}>{s(`st.${phase}`)}</span>;
 }
@@ -17,7 +16,6 @@ export function SealedChip({ phase }: { phase: SealedPhase }) {
 const ORDER: Record<SealedPhase, number> = { open: 0, ended: 1, decrypting: 1, upcoming: 2, launched: 3, refunding: 4 };
 
 function Row({ l, now }: { l: Sealed; now: number }) {
-  const { s, lang } = useS();
   const phase = phaseAt(l, now);
   const q = quoteOf(l.config.quote);
   const to = `/sealed/${l.address}`;
@@ -45,14 +43,13 @@ function Row({ l, now }: { l: Sealed; now: number }) {
       <td className="right time-cell col-time">
         {phase === 'upcoming' && <><span>{s('list.opensIn')}</span> <b><Countdown to={l.start} now={now} /></b></>}
         {phase === 'open' && <><span>{s('list.closesIn')}</span> <b><Countdown to={l.end} now={now} /></b></>}
-        {phase !== 'upcoming' && phase !== 'open' && <><span>{s('list.closed')}</span><br /><span className="muted">{fmtDateShort(l.end, lang)}</span></>}
+        {phase !== 'upcoming' && phase !== 'open' && <><span>{s('list.closed')}</span><br /><span className="muted">{fmtDateShort(l.end)}</span></>}
       </td>
     </tr>
   );
 }
 
 export function SealedList({ factory }: { factory: Address | null }) {
-  const { s } = useS();
   useTitle(s('list.title'));
   const now = useSealedNow();
   const { items, loading, error, total } = useSealedList(factory);

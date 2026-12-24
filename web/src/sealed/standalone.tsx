@@ -2,13 +2,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { WagmiProvider } from 'wagmi';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { I18nProvider, useI18n } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import { Lockup, Mark } from '../components/Logo';
 import { WarnTriangle } from '../components/Pictogram';
 import { Link, usePath } from '../lib/router';
 import { sealedWagmi } from './net';
 import { SealedNetSelect, SealedTools, SealedWallet } from './shell';
-import { useS } from './strings';
+import { s } from './strings';
 import '@fontsource-variable/overpass';
 import '@fontsource-variable/big-shoulders-stencil';
 import '../styles.css';
@@ -18,8 +18,6 @@ import { SEALED_NAV, SealedPages, useNotice } from './pages';
 function App() {
   const raw = usePath();
   const path = raw === '/' ? '/sealed' : raw.replace(/(.)\/$/, '$1');
-  const { t, lang, setLang } = useI18n();
-  const { s } = useS();
   const notice = useNotice(path);
   const on = (to: string) => (to === '/sealed' ? path !== '/sealed/try' && path !== '/sealed/proof' : path === to);
   return (
@@ -30,7 +28,6 @@ function App() {
           <Link to="/sealed" className="logo" aria-label="Clean Trenches Sealed"><Lockup className="logo-full" /><Mark className="logo-mark" size={32} /></Link>
           <nav className="nav" aria-label={t('nav.label')}>{SEALED_NAV.map(([to, key]) => <Link key={to} to={to} className={on(to) ? 'on' : ''} aria-current={on(to) ? 'page' : undefined}>{s(key)}</Link>)}</nav>
           <div className="head-right">
-            <div className="lang" role="group" aria-label={t('lang.label')}>{(['en', 'id'] as const).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>
             <SealedWallet />
           </div>
         </header>
@@ -52,7 +49,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWind
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <WagmiProvider config={sealedWagmi}>
-      <QueryClientProvider client={queryClient}><I18nProvider><App /></I18nProvider></QueryClientProvider>
+      <QueryClientProvider client={queryClient}><App /></QueryClientProvider>
     </WagmiProvider>
   </StrictMode>,
 );

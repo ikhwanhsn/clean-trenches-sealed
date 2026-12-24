@@ -12,7 +12,7 @@ import { PORTAL, TEST_USD, TOKEN_IMPL } from './net';
 import { fmtUnits, num, parse, quoteOf, useFactoryInfo } from './data';
 import { SealedGauge } from './Gauge';
 import { FlowStatus, useFlow } from './flow';
-import { span, useS, type SKey } from './strings';
+import { span, s, type SKey } from './strings';
 
 const portalAbi = parseAbi(['function newLauncher(address,bytes) payable returns (address)', 'function launchQuoteConfig(uint8,address) view returns (bool,uint256)']);
 const erc20 = parseAbi(['function approve(address,uint256) returns (bool)', 'function balanceOf(address) view returns (uint256)', 'function mint(address,uint256)', 'function decimals() view returns (uint8)', 'function symbol() view returns (string)']);
@@ -30,7 +30,6 @@ const DELAYS = [0, 600, 3600, 86_400];
 const n = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')));
 
 export function SealedCreate({ factory }: { factory: Address }) {
-  const { s } = useS();
   useTitle(s('c.title'));
   const { address: me } = useAccount();
   const info = useFactoryInfo(factory);
@@ -231,13 +230,13 @@ export function SealedCreate({ factory }: { factory: Address }) {
                 <div className="review">
                   <div className="salt-box">
                     <span className="field-label">{s('c.salt')}</span>
-                    {salt ? <><p className="vanity">{salt.address.slice(0, -4)}<b>{salt.address.slice(-4)}</b></p><p className="small">{s('c.mined', { n: salt.tries.toLocaleString() })}</p></> : <p className="tx"><span className="spinner" /> {s('c.mining', { n: tries.toLocaleString() })}</p>}
+                    {salt ? <><p className="vanity">{salt.address.slice(0, -4)}<b>{salt.address.slice(-4)}</b></p><p className="small">{s('c.mined', { n: salt.tries.toLocaleString('en-US') })}</p></> : <p className="tx"><span className="spinner" /> {s('c.mining', { n: tries.toLocaleString('en-US') })}</p>}
                   </div>
                   <dl className="kv">
                     <dt>{s('c.name')}</dt><dd>{f.name} (${f.symbol})</dd>
                     <dt>{s('r.env')}</dt><dd>{v(env)}</dd><dt>{s('r.min')}</dt><dd>{v(min)}</dd><dt>{s('r.max')}</dt><dd>{v(max)}</dd><dt>{s('r.wallets')}</dt><dd>{f.wallets}</dd>
                     <dt>{s('c.window')}</dt><dd>{time(f.duration)}{f.delay > 0 ? `, ${s('c.delay').toLowerCase()} ${time(f.delay)}` : ''}</dd>
-                    <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: f.buy, s: f.sell, d: span(s, n(f.taxDays) * 86_400) })}</dd>
+                    <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: f.buy, s: f.sell, d: span(n(f.taxDays) * 86_400) })}</dd>
                     <dt>{s('k.split')}</dt><dd>{([[f.toCreator, 'k.creator'], [f.toBurn, 'k.burn'], [f.toLp, 'k.lp']] as [string, SKey][]).filter(([x]) => n(x) > 0).map(([x, k]) => s(k, { p: x })).join(', ')}</dd>
                     <dt>{s('k.creatorDep')}</dt><dd>{dep && dep > 0n ? `${v(dep)}, ${s('c.day.unit', { n: f.lock })}` : s('k.none')}</dd>
                     {f.gateToken.trim() && <><dt>{s('r.gate')}</dt><dd>{f.gateMin} {(gate.data?.[1].result as string | undefined) ?? f.gateToken}</dd></>}
