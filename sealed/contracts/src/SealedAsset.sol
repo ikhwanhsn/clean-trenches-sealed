@@ -87,6 +87,10 @@ contract SealedAsset is ERC7984, ReentrancyGuardTransient {
             if (msg.value != 0) revert WrongValue();
             SafeTransferLib.safeTransferFrom(underlying, msg.sender, address(this), amount * rate);
         }
+        // Past this supply the encrypted mint would add zero without reverting, and the money would be lost.
+        uint256 held =
+            underlying == address(0) ? address(this).balance : SafeTransferLib.balanceOf(underlying, address(this));
+        if (held / rate > type(uint64).max) revert WrongValue();
         _mint(to, FHE.asEuint64(amount));
         emit Wrapped(to, amount);
     }

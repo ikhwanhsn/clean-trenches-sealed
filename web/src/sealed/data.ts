@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useBlock, useReadContract, useReadContracts } from 'wagmi';
 import { useQuery } from '@tanstack/react-query';
-import { formatUnits, parseUnits, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
+import { formatUnits, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
 import { sealedLauncherAbi, sealedLauncherFactoryAbi } from './abi';
-import { LOCAL, loadFactory, PORTAL } from './net';
+import { EARLIER, LOCAL, loadFactory, PORTAL } from './net';
 
 /** Same order as SealedLauncher.Phase. */
 export const PHASES = ['upcoming', 'open', 'ended', 'decrypting', 'launched', 'refunding'] as const;
@@ -60,12 +60,17 @@ export function useFactoryInfo(factory?: Address | null) {
   return { feeBps: Number(r.data?.[0].result ?? 100), treasury: r.data?.[1].result, saltFee: r.data?.[2].result as bigint | undefined, implementation: impl.data };
 }
 
+const F = (address: Address) => ({ address, abi: sealedLauncherFactoryAbi }) as const;
+/** The factory new launches use, then the ones it replaced. */
+const allFactories = (now?: Address | null): Address[] => (!now ? [] : LOCAL ? [now] : [now, ...EARLIER.filter((f) => f.toLowerCase() !== now.toLowerCase())]);
+
 export function useSealedList(factory?: Address | null) {
-  const count = useReadContract({ address: factory ?? undefined, abi: sealedLauncherFactoryAbi, functionName: 'launcherCount', query: { enabled: !!factory, refetchInterval: 5_000 } });
-  const n = Number(count.data ?? 0n);
-  const from = Math.max(0, n - 60);
+  const from = allFactories(factory);
+  const count = useReadContracts({ contracts: from.map((f) => ({ ...F(f), functionName: 'launcherCount' }) as const), allowFailure: false, query: { enabled: from.length > 0, refetchInterval: 5_000 } });
+  const counts = (count.data ?? []).map(Number);
+  const n = counts.reduce((x, y) => x + y, 0);
   const addr = useReadContracts({
-    contracts: Array.from({ length: n - from }, (_, i) => ({ address: factory!, abi: sealedLauncherFactoryAbi, functionName: 'launchers', args: [BigInt(from + i)] }) as const),
+    contracts: counts.flatMap((c, k) => Array.from({ length: Math.min(c, 60) }, (_, i) => ({ ...F(from[k]!), functionName: 'launchers', args: [BigInt(Math.max(0, c - 60) + i)] }) as const)),
     query: { enabled: n > 0, staleTime: Infinity },
   });
   const list = (addr.data ?? []).map((a) => a.result as Address | undefined).filter((a): a is Address => !!a);
@@ -79,20 +84,23 @@ export function useSealedList(factory?: Address | null) {
 }
 
 export function useSealed(address: Address, factory?: Address | null) {
-  const known = useReadContract({ address: factory ?? undefined, abi: sealedLauncherFactoryAbi, functionName: 'isLauncher', args: [address], query: { enabled: !!factory, staleTime: 30_000 } });
-  const r = useReadContracts({ contracts: FIELDS.map((f) => call(address, f)), query: { enabled: known.data === true, refetchInterval: 4_000 } });
+  const from = allFactories(factory);
+  const known = useReadContracts({ contracts: from.map((f) => ({ ...F(f), functionName: 'isLauncher', args: [address] }) as const), allowFailure: false, query: { enabled: from.length > 0, staleTime: 30_000 } });
+  const maker = from[known.data?.indexOf(true) ?? -1];
+  const r = useReadContracts({ contracts: FIELDS.map((f) => call(address, f)), query: { enabled: !!maker, refetchInterval: 4_000 } });
   const data = r.data as { result?: unknown; status: string }[] | undefined;
   const ok = data?.every((x) => x.status === 'success');
-  return { sealed: ok ? toSealed(address, data!.map((x) => x.result)) : undefined, loading: known.isLoading || (known.data === true && r.isLoading), unknown: known.data === false };
+  return { sealed: ok ? toSealed(address, data!.map((x) => x.result)) : undefined, maker, loading: known.isLoading || (!!maker && r.isLoading), unknown: !!known.data && !maker };
 }
 
 export function useMine(s: Sealed, me?: Address) {
   const r = useReadContracts({
     contracts: [call(s.address, 'hasEnvelope', [me ?? zeroAddress]), call(s.address, 'settled', [me ?? zeroAddress]), call(s.address, 'sealedAmountOf', [me ?? zeroAddress])],
+    allowFailure: false,
     query: { enabled: !!me, refetchInterval: 4_000 },
   });
-  const d = r.data as { result?: unknown }[] | undefined;
-  return { has: d?.[0]?.result === true, settled: d?.[1]?.result === true, handle: (d?.[2]?.result as Hex) ?? zeroHash, ready: !!r.data };
+  const d = r.data as unknown[] | undefined;
+  return { has: d?.[0] === true, settled: d?.[1] === true, handle: (d?.[2] as Hex) ?? zeroHash, ready: !!r.data };
 }
 
 const PAGE = 200n;
@@ -123,19 +131,6 @@ export function useSealedNow(): number {
 export interface Quote { symbol: string; decimals: number; address: Address; native: boolean }
 export const quoteOf = (address: Address): Quote =>
   address === zeroAddress ? { symbol: 'BNB', decimals: 9, address, native: true } : { symbol: 'USD', decimals: 6, address, native: false };
-
-export function fmtUnits(v: bigint, q: { decimals: number }, digits?: number): string {
-  const n = Number(formatUnits(v, q.decimals));
-  if (n !== 0 && n < 0.0001) return '<0.0001';
-  return n.toLocaleString('en-US', { maximumFractionDigits: digits ?? (n >= 1000 ? 0 : n >= 1 ? 2 : 4) });
-}
-export const num = (v: bigint, q: { decimals: number }) => Number(formatUnits(v, q.decimals));
-export function parse(s: string, decimals: number): bigint | null {
-  const v = s.trim().replace(/,/g, '');
-  if (!/^\d*\.?\d*$/.test(v) || v === '' || v === '.') return null;
-  const [, frac = ''] = v.split('.');
-  return frac.length > decimals ? null : parseUnits(v, decimals);
-}
 export const SHARE_DECIMALS = 6;
 export const SHARES = 500_000_000n * 1_000_000n;
 /** The least a wallet can commit: 1% of the envelope. */
@@ -145,3 +140,10 @@ export function totalRange(s: Sealed): [bigint, bigint] {
   const n = BigInt(s.wallets);
   return [n * leastSeal(s.config.envelope) + s.config.creatorDeposit, n * s.config.envelope + s.config.creatorDeposit];
 }
+
+export function fmtUnits(v: bigint, q: { decimals: number }, digits?: number): string {
+  const n = Number(formatUnits(v, q.decimals));
+  if (n !== 0 && n < 0.0001) return '<0.0001';
+  return n.toLocaleString('en-US', { maximumFractionDigits: digits ?? (n >= 1000 ? 0 : n >= 1 ? 2 : 4) });
+}
+export const num = (v: bigint, q: { decimals: number }) => Number(formatUnits(v, q.decimals));

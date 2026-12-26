@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { t } from '../i18n/i18n';
 import type { Phase } from '../lib/launches';
+import { unclear } from '../lib/amount';
 import { fmtClock } from '../lib/format';
 import { GRADE_COLORS, GRADE_INK } from '../lib/indexer';
 import { fetchMeta, ipfsUrl } from '../lib/flap';
@@ -75,7 +76,7 @@ export function TokenAvatar({ symbol, meta, size = 48 }: { symbol: string; meta?
   const [broken, setBroken] = useState(false);
   const img = ipfsUrl(q.data?.image);
   if (img && !broken) {
-    return <img className="avatar" src={img} width={size} height={size} alt={symbol} onError={() => setBroken(true)} />;
+    return <img className="avatar" src={img} referrerPolicy="no-referrer" width={size} height={size} alt={symbol} onError={() => setBroken(true)} />;
   }
   const s = symbol.slice(0, 4).toUpperCase();
   return (
@@ -83,6 +84,12 @@ export function TokenAvatar({ symbol, meta, size = 48 }: { symbol: string; meta?
       {s}
     </span>
   );
+}
+
+/** Under an amount field: the text can mean two numbers, so it was not read as either. */
+export function Unclear({ text }: { text: string }) {
+  const two = unclear(text);
+  return two ? <p className="field-error" role="alert">{t('v.unclear', { a: two[0], b: two[1] })}</p> : null;
 }
 
 export function useTokenMeta(meta?: string) {
@@ -128,18 +135,17 @@ export function Loading() {
 }
 
 export function CopyButton({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<'copied' | 'copyFail' | null>(null);
   return (
     <button
       type="button"
       className="btn btn-xs"
-      onClick={() => {
-        void navigator.clipboard?.writeText(text);
-        setDone(true);
-        setTimeout(() => setDone(false), 1500);
+      onClick={async () => {
+        setDone(await Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => 'copied' as const, () => 'copyFail' as const));
+        setTimeout(() => setDone(null), 1500);
       }}
     >
-      {done ? t('common.copied') : t('common.copy')}
+      {t(`common.${done ?? 'copy'}`)}
     </button>
   );
 }

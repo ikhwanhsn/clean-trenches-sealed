@@ -1,5 +1,7 @@
+import { gapsText } from './gaps';
 /** Texts of the market pages. */
 export const marketText = {
+  ...gapsText,
   "st.launched": "launched in the last {h} h",
   "st.graduated": "graduated",
   "st.volume": "traded",

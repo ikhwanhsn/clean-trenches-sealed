@@ -18,10 +18,10 @@ import { SharedWithYou } from './Share';
 import { span, s, type SKey } from './strings';
 
 export function SealedLaunch({ address, factory }: { address: Address; factory: Address }) {
-  const { sealed, loading, unknown } = useSealed(address, factory);
+  const { sealed, maker, loading, unknown } = useSealed(address, factory);
   if (unknown) return <div className="blank"><b>{s('l.notFound')}</b><span>{s('l.notFoundBody')}</span><Link to="/sealed" className="btn">{s('l.back')}</Link></div>;
-  if (loading || !sealed) return <Loading />;
-  return <Inner l={sealed} factory={factory} />;
+  if (loading || !sealed || !maker) return <Loading />;
+  return <Inner l={sealed} factory={maker} />;
 }
 
 /** What a depositor paid for one million tokens. */

@@ -1,0 +1,13 @@
+{
+  "chainId": 97,
+  "network": "bsc-testnet",
+  "factory": "0xded6E8a8C4662b24A91da2822a29952ffEAE03f4",
+  "launcherImplementation": "0x37aEf47434387C4F171BEAD7F566DB7942BF74F2",
+  "sealedAsset": "0xB3858c8B91408Da7E5EBA2936A4B258a78FDCA43",
+  "treasury": "0xbC4a391e0dc015FE4A3376A7616B52BA703F57CC",
+  "deployBlock": 150245805,
+  "txs": {
+    "sealedAsset": "0x93226460f9cf9cbe0ac4599c5e493e9eccc1ffc1ef5aea29942b9e239aa7afd5",
+    "factory": "0x38612880bac64182990df55735ec5b8e1f9fcd27ea2ca8d2fe30edee1e0c2a82"
+  }
+}

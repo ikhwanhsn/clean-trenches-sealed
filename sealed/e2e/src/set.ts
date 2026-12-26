@@ -1,7 +1,8 @@
 // The cases run.ts leaves out, on BSC testnet or the local fork: more committed than the maximum, too few wallets, a holder who lets one
 // address read their number and takes it back, and one launch that stays open for a week so that visitors can join.
 //   pnpm testnet:set          writes deployments/bsc-testnet-set.json
-//   OPEN_ONLY=1 pnpm testnet:set      only a new open launch, for when the last one has closed
+//   OPEN_ONLY=1 pnpm testnet:set      only a new open launch, for when the last one has closed. OPEN_NAME and OPEN_SYMBOL name
+//                                     it, OPEN_DELAY opens it that many seconds from now (at most seven days)
 import { strict as assert } from "node:assert";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -50,11 +51,12 @@ if (!process.env.OPEN_ONLY) {
   console.log("ok  two wallets are too few: nothing was opened, whole envelopes back");
 }
 
-const open = await make({ name: process.env.OPEN_NAME ?? "Open Trench", symbol: process.env.OPEN_SYMBOL ?? "OPEN", maxRaise: 20_000n * USD, duration: 7 * 86_400 });
-for (const [w, n] of [[a, 820n], [b, 640n], [c, 470n]] as const) await seal(w!, open, n * USD);
-console.log(`ok  ${open} is open for seven days`);
+const delay = Number(process.env.OPEN_DELAY ?? 0);
+const open = await make({ name: process.env.OPEN_NAME ?? "Open Trench", symbol: process.env.OPEN_SYMBOL ?? "OPEN", maxRaise: 20_000n * USD, duration: 7 * 86_400, startDelay: delay });
+if (!delay) for (const [w, n] of [[a, 820n], [b, 640n], [c, 470n]] as const) await seal(w!, open, n * USD);
+console.log(`ok  ${open} is open for seven days${delay ? `, starting in ${delay} seconds` : ""}`);
 
-const out = resolve(import.meta.dirname, `../../deployments/${LOCAL ? "local-set" : "bsc-testnet-set"}.json`);
+const out = resolve(import.meta.dirname, `../../deployments/${LOCAL ? "local" : "bsc-testnet"}-${process.env.OPEN_ONLY ? `open-${(process.env.OPEN_SYMBOL ?? "OPEN").toLowerCase()}` : "set"}.json`);
 writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), factory: FACTORY, launchers, txs: txs.map((t) => ({ ...t, gas: Number(t.gas) })) }, null, 2) + "\n");
 console.log(`all checks passed, ${txs.length} transactions`);
 process.exit(0);

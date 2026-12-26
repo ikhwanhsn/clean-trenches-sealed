@@ -14,7 +14,7 @@ export interface Token {
   createdAt: number | null; creator: string | null; status: 'curve' | 'dex'; progress: number; graduatedAt: number | null;
   quote: { address: string; symbol: string; usd: number | null };
   price: number | null; priceUsd: number | null; marketCapUsd: number | null; liquidityUsd: number | null; athUsd: number | null; belowPeak: number | null;
-  change: { m5: number | null; h1: number | null; h24: number | null };
+  change: { m5: number | null; h1: number | null; h24: number | null }; partial24h: boolean;
   volumeUsd: { m5: number; h1: number; h6: number; h24: number; total: number };
   buys24h: number; sells24h: number; traders24h: number; trades: number; traders: number; holders: number; lastTradeAt: number | null;
   buyTaxBps: number; sellTaxBps: number; gated: boolean; vault: { address: string; risk: number; official: boolean } | null;
@@ -31,7 +31,7 @@ export interface FairScore {
   summary: { bundleShare: number; bundleHolds: number; freshShare: number; clusterShare: number; clusterHolds: number; ringWallets: number; ringVolumeShare: number; top10Share: number; devShare: number; devBought: number; devSold: number; devStatus: 'none' | 'holding' | 'sold_part' | 'sold_all' };
 }
 export interface TokenDetail extends Token {
-  description: string | null; createdTx: string | null; tokenVersion: number | null; pool: string | null; poolId: string | null; poolKind: string | null; graduatedTx: string | null; historyFrom: 'partial' | 'launch';
+  description: string | null; createdTx: string | null; tokenVersion: number | null; pool: string | null; poolId: string | null; poolKind: string | null; graduatedTx: string | null; historyFrom: 'partial' | 'launch'; gaps: Gap[];
   curve: { raised: number | null; goal: number | null; quoteSymbol: string; soldShare: number | null; sellsAt: number };
   maxBuyBps: number | null; nftGate: string | null;
   tax: { buyBps: number; sellBps: number; receiver: string | null; split: { receiver: number; burn: number; liquidity: number; dividend: number; commission: number } | null; dividendToken: string | null; dividendSymbol: string | null; processor: string | null };
@@ -39,6 +39,8 @@ export interface TokenDetail extends Token {
   creatorStats: { tokens: number; graduated: number; nonceAtLaunch: number | null };
   fairScore: FairScore | null;
 }
+/** A time whose trades are not in our figures: still loading, or not available. */
+export interface Gap { from: number; to: number; state: 'loading' | 'missing' }
 export interface Trade { id: string; at: number; side: 'buy' | 'sell'; venue: 'curve' | 'dex' | 'tax'; wallet: string; amount: number; quote: number; usd: number; priceUsd: number; tx: string; tags: string[] }
 export interface Position {
   balance: number; share: number; valueUsd: number; bought: number; sold: number; boughtUsd: number; soldUsd: number; buys: number; sells: number;
@@ -53,10 +55,10 @@ export interface LaunchMap { firstBlocks: { blocks: number; share: number; walle
 export interface Candle { t: number; o: number; h: number; l: number; c: number; v: number; n: number }
 export type Outcome = 'graduated' | 'graduated_quiet' | 'too_new' | 'died_first_hour' | 'quiet' | 'trading';
 export interface Creator {
-  address: string; tokens: number; graduated: number; died: number; dumped: number; active: number; firstAt: number | null; lastAt: number | null; volumeUsd: number; averageScore: number | null; spentUsd: number; receivedUsd: number;
+  address: string; tokens: number; dropped: number; graduated: number; died: number; dumped: number; active: number; firstAt: number | null; lastAt: number | null; volumeUsd: number; averageScore: number | null; spentUsd: number; receivedUsd: number;
   launches: { token: Token; outcome: Outcome; creatorBoughtShare: number; creatorSoldShare: number; creatorPnlUsd: number | null }[]; next: number | null;
 }
-export interface MarketStats { launched24h: number; graduated24h: number; volume24hUsd: number; traded24h: number; measured24h: number; flagged24h: number; bundled24h: number; tokensIndexed: number; since: number | null; bnbUsd: number | null; grades: Record<Grade, number> }
+export interface MarketStats { partial24h: boolean; partialPools24h: number; launched24h: number; graduated24h: number; volume24hUsd: number; traded24h: number; measured24h: number; flagged24h: number; bundled24h: number; tokensIndexed: number; since: number | null; bnbUsd: number | null; grades: Record<Grade, number> }
 export interface SyncStatus { head: number; indexed: number; lagBlocks: number | null; lagSeconds: number | null; bnbUsd: number | null }
 
 export class ApiError extends Error { status: number; constructor(status: number, message: string) { super(message); this.status = status; } }
@@ -138,7 +140,7 @@ export function fmtPrice(v: number | null | undefined, unit = '$'): string {
   if (v === 0) return `${unit}0`;
   if (v >= 1) return unit + v.toLocaleString('en-US', { maximumFractionDigits: v >= 1000 ? 0 : 2 });
   const zeros = Math.floor(-Math.log10(v) + 1e-9);
-  if (zeros < 4) return unit + v.toPrecision(3).replace(/0+$/, '');
+  if (zeros < 4) return unit + v.toPrecision(3).replace(/\.?0+$/, '');
   const digits = Math.round(v * 10 ** (zeros + 3));
   return digits >= 1000 ? `${unit}0.0${[...String(zeros - 1)].map((d) => SUB[Number(d)]).join('')}100` : `${unit}0.0${[...String(zeros)].map((d) => SUB[Number(d)]).join('')}${String(digits).padStart(3, '0')}`;
 }
@@ -153,6 +155,8 @@ export function fmtCompact(v: number | null | undefined, unit = ''): string {
   return a < 0.01 ? `${s}<${unit}0.01` : s + unit + f(a);
 }
 export const fmtUsd = (v: number | null | undefined) => fmtCompact(v, '$');
+/** Marks a figure that is too low because some trades are not loaded. */
+export const atLeast = (partial: boolean | undefined, text: string) => (partial ? `≥\u00a0${text}` : text);
 export const fmtPct = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '–' : v > 0 && v < 0.001 ? '<0.1%' : `${(v * 100).toFixed(v >= 0.9995 ? 0 : d).replace(/\.0$/, '')}%`);
 export const fmtChange = (v: number | null | undefined) => (v === null || v === undefined ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v) >= 10 ? `${fmtCompact(Math.abs(v) + 1)}x` : `${(Math.abs(v) * 100).toFixed(Math.abs(v) >= 1 ? 0 : 1)}%`}`);
 export const fmtTax = (bps: number) => `${bps / 100}%`;

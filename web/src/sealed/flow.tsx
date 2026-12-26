@@ -3,7 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getAccount, getPublicClient, simulateContract, waitForTransactionReceipt, writeContract } from 'wagmi/actions';
 import type { Address, Hash, TransactionReceipt } from 'viem';
 import { Icon } from '../components/Icon';
-import { EXPLORER, LOCAL, sealedWagmi } from './net';
+import { EXPLORER, LOCAL, SEALED_CHAIN, sealedWagmi } from './net';
+import { t } from '../i18n/i18n';
 import { s, type SKey } from './strings';
 
 export interface FlowState { status: 'idle' | 'running' | 'done' | 'error'; steps: SKey[]; hash?: Hash; error?: string }
@@ -22,6 +23,7 @@ export function explain(err: unknown): string {
   for (let e = err as { cause?: unknown } | undefined; e && chain.length < 8; e = e.cause as typeof e) chain.push(e as never);
   const all = chain.map((e) => `${e.name ?? ''} ${e.code ?? ''} ${e.message ?? ''}`).join('\n');
   const named = chain.find((e) => e.data?.errorName)?.data;
+  if (chain.some((e) => e.name === 'ChainMismatchError' || e.name === 'ConnectorChainMismatchError')) return t('wallet.switch', { chain: SEALED_CHAIN.name });
   const known = KNOWN.find((k) => named?.errorName === k || all.includes(`${k}(`));
   if (known) return s(`err.${known}` as SKey, { n: String(named?.args?.[0] ?? '?') });
   const gas = /gas:(off|address|used|empty|busy)/.exec(all)?.[1];
@@ -43,12 +45,16 @@ export function useFlow() {
     const tx: Runner['tx'] = async (call, label = 's.send') => {
       step(label);
       await simulateContract(sealedWagmi, call as never);
-      const gas = await getPublicClient(sealedWagmi)!.estimateContractGas({ ...call, account: getAccount(sealedWagmi).address } as never);
+      const account = getAccount(sealedWagmi).address;
+      const gas = await getPublicClient(sealedWagmi)!.estimateContractGas({ ...call, account } as never);
       // Encrypted operations can cost a little more in the next block than in the estimate.
-      const hash = await writeContract(sealedWagmi, { ...call, gas: (gas * 12n) / 10n } as never);
+      // The chain id stops a wallet that is on BNB Chain: the amounts here are test BNB.
+      const hash = await writeContract(sealedWagmi, { ...call, account, chainId: SEALED_CHAIN.id, gas: (gas * 12n) / 10n } as never);
       setState((p) => ({ ...p, hash }));
       step('s.wait');
-      const receipt = await waitForTransactionReceipt(sealedWagmi, { hash });
+      let gone = false;
+      const receipt = await waitForTransactionReceipt(sealedWagmi, { hash, onReplaced: (x) => { gone = x.reason !== 'repriced'; } });
+      if (gone) throw new Error('The transaction was rejected.');
       if (receipt.status !== 'success') throw new Error('The transaction was reverted.');
       await qc.invalidateQueries();
       return receipt;

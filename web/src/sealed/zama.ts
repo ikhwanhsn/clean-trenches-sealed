@@ -1,7 +1,7 @@
 import { getPublicClient, getWalletClient } from 'wagmi/actions';
 import { createWalletClient, getAddress, http, type Address, type Hex } from 'viem';
 import type { ZamaSDK } from '@zama-fhe/sdk';
-import { LOCAL, LOCAL_RPC, SEALED_CHAIN, TESTNET_RPC, sealedWagmi } from './net';
+import { LOCAL, LOCAL_RPC, needChain, SEALED_CHAIN, TESTNET_RPC, sealedWagmi } from './net';
 
 /** One SDK per connected account. Loaded on first use: it brings the encryption engine, a few MB. */
 let current: { account: Address | null; sdk: Promise<ZamaSDK> } | null = null;
@@ -23,8 +23,9 @@ async function build(account: Address | null): Promise<ZamaSDK> {
   ]);
   const network = LOCAL ? `${window.location.origin}${LOCAL_RPC}` : TESTNET_RPC;
   const chain = LOCAL ? { ...anvil, ...LOCAL_STACK, network } : { ...bscTestnet, network };
+  // The wallet may still be on another chain while the page loads. The SDK is kept, so it gets our chain either way.
   // The SDK wants a wallet client even for public reads, so visitors without a wallet get one that has no account.
-  const walletClient = account ? await getWalletClient(sealedWagmi, { account }) : createWalletClient({ chain: SEALED_CHAIN, transport: http(network) });
+  const walletClient = account ? await getWalletClient(sealedWagmi, { account, chainId: SEALED_CHAIN.id, assertChainId: false }) : createWalletClient({ chain: SEALED_CHAIN, transport: http(network) });
   return new Sdk(
     createConfig({
       chains: [chain] as never,
@@ -56,6 +57,7 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Read values that only this wallet may read. Asks for one signature the first time, no transaction. */
 export async function readPrivate(account: Address, items: { handle: Hex; contract: Address }[]): Promise<Record<Hex, bigint>> {
+  await needChain();
   const sdk = await zama(account);
   const inputs = items.map((i) => ({ encryptedValue: i.handle, contractAddress: getAddress(i.contract) }));
   for (let tries = 0; ; tries++) {
@@ -72,6 +74,7 @@ export async function readPrivate(account: Address, items: { handle: Hex; contra
 
 /** Read a number whose holder has let this wallet read it. */
 export async function readShared(account: Address, holder: Address, handle: Hex, contract: Address): Promise<bigint> {
+  await needChain();
   const sdk = await zama(account);
   const r = await sdk.decryption.delegatedDecryptValues([{ encryptedValue: handle, contractAddress: getAddress(contract) }], getAddress(holder));
   return BigInt(r[handle] as bigint);

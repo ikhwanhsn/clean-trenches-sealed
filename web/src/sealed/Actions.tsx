@@ -4,11 +4,13 @@ import { readContract } from 'wagmi/actions';
 import { formatUnits, parseAbi, parseSignature, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
 import { Icon } from '../components/Icon';
 import { ExitSign, Picto } from '../components/Pictogram';
+import { fromUnits, toUnits } from '../lib/amount';
+import { Unclear } from '../components/ui';
 import { fmtBnb, fmtDate, fmtTokens } from '../lib/format';
 import { sealedAssetAbi, sealedLauncherAbi } from './abi';
-import { CLAIM_BATCH, SEALED_CHAIN, sealedWagmi } from './net';
+import { CLAIM_BATCH, needChain, SEALED_CHAIN, sealedWagmi } from './net';
 import { encryptAmount, readPrivate, readPublic, zama } from './zama';
-import { fmtUnits, leastSeal, parse, SHARE_DECIMALS, useMine, type Quote, type Sealed, type SealedPhase } from './data';
+import { fmtUnits, leastSeal, SHARE_DECIMALS, useMine, type Quote, type Sealed, type SealedPhase } from './data';
 import { FlowStatus, useFlow } from './flow';
 import { ShareNumber } from './Share';
 import { TestWalletGas, TestWalletStart } from './TestWallet';
@@ -36,7 +38,7 @@ export function ActionPanel(p: Props) {
   const back = phase === 'refunding';
   return (
     <section className={`plate dep action-panel ${back ? 'is-exit' : ''}`}>
-      {me && !creator && (
+      {me && !creator && mine.ready && (
         <div className="mine">
           <div><small>{s('a.put')}</small><b className={mine.has ? '' : 'long'}>{mine.has ? <>{fmtUnits(l.config.envelope, q)}<span>{q.symbol}</span></> : s(phase === 'open' || phase === 'upcoming' ? 'a.nothing' : 'a.none')}</b></div>
           <div>
@@ -56,8 +58,8 @@ export function ActionPanel(p: Props) {
       {me && !creator && phase === 'upcoming' && <div className="action"><p className="action-note"><Icon name="clock" /> {s('a.notYet')}</p></div>}
       {me && !creator && phase === 'open' && mine.ready && <SealForm {...p} me={me} has={mine.has} value={value} />}
       {(phase === 'ended' || phase === 'decrypting') && <OpenTotal {...p} me={me} />}
-      {phase === 'launched' && me && <Payout {...p} me={me} has={mine.has} settled={mine.settled} creator={creator} />}
-      {back && <Refund {...p} me={me} has={mine.has} settled={mine.settled} creator={creator} />}
+      {phase === 'launched' && me && mine.ready && <Payout {...p} me={me} has={mine.has} settled={mine.settled} creator={creator} />}
+      {back && (!me || mine.ready) && <Refund {...p} me={me} has={mine.has} settled={mine.settled} creator={creator} />}
       {me && mine.has && <ShareNumber key={me} l={l} me={me} now={p.now} />}
     </section>
   );
@@ -79,12 +81,12 @@ function SealForm({ l, q, me, has, value }: Props & { me: Address; has: boolean;
   });
   // Load the encryption engine while the amount is being typed.
   useEffect(() => void zama(me).catch(() => {}), [me]);
-  const amount = parse(text, q.decimals);
+  const amount = toUnits(text, q.decimals);
   const ok = amount !== null && amount >= least && amount <= c.envelope;
   const v = (n: bigint) => `${fmtUnits(n, q)} ${q.symbol}`;
   const pct = amount === null ? 0 : Math.min(100, Math.max(0, Number((amount * 1000n) / c.envelope) / 10));
-  const put = (n: number) => setText(formatUnits((c.envelope * BigInt(Math.round(n))) / 100n, q.decimals));
-  useEffect(() => { if (value !== undefined) setText((t) => t || formatUnits(value, q.decimals)); }, [value, q.decimals]);
+  const put = (n: number) => setText(fromUnits((c.envelope * BigInt(Math.round(n))) / 100n, q.decimals));
+  useEffect(() => { if (value !== undefined) setText((t) => t || fromUnits(value, q.decimals)); }, [value, q.decimals]);
 
   const gateBal = gate.data?.[0].result as bigint | undefined;
   if (!has && gateBal !== undefined && gateBal < c.gateMinBalance) {
@@ -114,6 +116,7 @@ function SealForm({ l, q, me, has, value }: Props & { me: Address; has: boolean;
           readContract(sealedWagmi, { address: c.quote, abi: usdAbi, functionName: 'name' }),
           Promise.resolve(BigInt(l.end + 86_400)),
         ]);
+        await needChain();
         const signature = await signTypedDataAsync({
           domain: { name, version: '1', chainId: SEALED_CHAIN.id, verifyingContract: c.quote },
           types: { Permit: [{ name: 'owner', type: 'address' }, { name: 'spender', type: 'address' }, { name: 'value', type: 'uint256' }, { name: 'nonce', type: 'uint256' }, { name: 'deadline', type: 'uint256' }] },
@@ -128,7 +131,8 @@ function SealForm({ l, q, me, has, value }: Props & { me: Address; has: boolean;
   return (
     <form className="action" onSubmit={(e) => { e.preventDefault(); if (ok && !flow.busy) void submit(); }}>
       <h3><label htmlFor="seal-amount">{s(has ? 'a.change' : 'a.howMuch')}</label></h3>
-      <div className="input-group"><input id="seal-amount" inputMode="decimal" autoComplete="off" placeholder={fmtUnits(c.envelope / 2n, q)} value={text} onChange={(e) => setText(e.target.value.replace(',', '.'))} /><span className="suffix">{q.symbol}</span></div>
+      <div className="input-group"><input id="seal-amount" inputMode="decimal" autoComplete="off" placeholder={fmtUnits(c.envelope / 2n, q)} value={text} onChange={(e) => setText(e.target.value)} /><span className="suffix">{q.symbol}</span></div>
+      <Unclear text={text} />
       <input className="sl-range" type="range" min={1} max={100} value={Math.round(pct) || 1} aria-label={s('a.howMuch')} onChange={(e) => put(Number(e.target.value))} />
       <div className="quick">{[25, 50, 75].map((n) => <button type="button" key={n} onClick={() => put(n)}>{n}%</button>)}<button type="button" onClick={() => put(100)}>{s('a.max')}</button></div>
       <p className="hint">{s('a.range', { min: v(least), max: v(c.envelope) })}</p>
@@ -255,7 +259,7 @@ function TakeOut({ asset, me, fresh, balance, open, decimals, unit, title, hint 
   const flow = useFlow();
   const [text, setText] = useState('');
   const A = { address: asset, abi: sealedAssetAbi } as const;
-  const amount = parse(text, decimals);
+  const amount = toUnits(text, decimals);
   const ok = amount !== null && amount > 0n && amount <= balance;
   const finish = async (r: Parameters<Parameters<typeof flow.run>[0]>[0], id: Hex) => {
     r.step('s.decryptOut');
@@ -282,7 +286,8 @@ function TakeOut({ asset, me, fresh, balance, open, decimals, unit, title, hint 
       )}
       {balance === 0n ? <p className="action-note">{s('a.nothingLeft')}</p> : (
         <>
-          <div className="input-group sl-small"><input inputMode="decimal" aria-label={s('a.amount')} placeholder={s('a.amount')} value={text} onChange={(e) => setText(e.target.value.replace(',', '.'))} /><button type="button" className="btn btn-xs" onClick={() => setText(formatUnits(balance, decimals))}>{s('a.max')}</button></div>
+          <div className="input-group sl-small"><input inputMode="decimal" aria-label={s('a.amount')} placeholder={s('a.amount')} value={text} onChange={(e) => setText(e.target.value)} /><button type="button" className="btn btn-xs" onClick={() => setText(fromUnits(balance, decimals))}>{s('a.max')}</button></div>
+          <Unclear text={text} />
           <p className="hint">{hint}</p>
           <button className="btn btn-block" disabled={!ok || !fresh || flow.busy} onClick={() => void take()}>{s('a.take', { v: ok ? `${Number(formatUnits(amount!, decimals)).toLocaleString('en-US', { maximumFractionDigits: 4 })} ${unit}` : unit })}</button>
         </>

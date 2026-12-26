@@ -116,7 +116,7 @@ export function useLaunch(id: number) {
   const t = r.data?.[1];
   const launch = l?.status === 'success' ? (l.result as unknown as LaunchData) : undefined;
   const token = t?.status === 'success' ? (t.result as unknown as TokenConfigData) : undefined;
-  return { launch: launch && launch.status !== 0 ? launch : undefined, token, isLoading: r.isLoading, refetch: r.refetch, notFound: !!launch && launch.status === 0 };
+  return { launch: launch && launch.status !== 0 ? launch : undefined, token, isLoading: r.isLoading, refetch: r.refetch, notFound: id === 0 || (!!launch && launch.status === 0) };
 }
 
 /** Contract immutables / constants used by the create form and salt miner. */

@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAccount, useReadContracts } from 'wagmi';
-import { decodeEventLog, encodeAbiParameters, formatEther, isAddress, parseAbi, parseUnits, zeroAddress, type Address, type Hex } from 'viem';
+import { decodeEventLog, encodeAbiParameters, formatEther, isAddress, parseAbi, zeroAddress, type Address, type Hex } from 'viem';
 import { Link, navigate, useTitle } from '../lib/router';
 import { Field, Plate, TokenAvatar } from '../components/ui';
+import { t } from '../i18n/i18n';
+import { toNumber, toUnits, unclear } from '../lib/amount';
 import { Icon } from '../components/Icon';
 import { uploadMetadata } from '../lib/flap';
 import { mineSalt, type SaltResult } from '../lib/salt';
 import { DEMO_META_CID } from '../lib/config';
 import { sealedLauncherAbi, sealedLauncherFactoryAbi } from './abi';
 import { PORTAL, TEST_USD, TOKEN_IMPL } from './net';
-import { fmtUnits, num, parse, quoteOf, useFactoryInfo } from './data';
+import { fmtUnits, num, quoteOf, useFactoryInfo } from './data';
 import { SealedGauge } from './Gauge';
 import { FlowStatus, useFlow } from './flow';
 import { span, s, type SKey } from './strings';
@@ -27,7 +29,7 @@ type Form = typeof INITIAL;
 type Errors = Partial<Record<keyof Form, string>>;
 const DURATIONS = [600, 1800, 3600, 21_600, 86_400, 259_200, 604_800];
 const DELAYS = [0, 600, 3600, 86_400];
-const n = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')));
+const n = toNumber;
 
 export function SealedCreate({ factory }: { factory: Address }) {
   useTitle(s('c.title'));
@@ -44,6 +46,8 @@ export function SealedCreate({ factory }: { factory: Address }) {
   const cancel = useRef(() => {});
   const flow = useFlow();
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
+  /** The uploaded file holds these texts, so a change after the upload needs a new one. */
+  const setMeta = (k: 'description' | 'website' | 'twitter' | 'telegram', v: string) => setF((p) => ({ ...p, [k]: v, metaCid: p.demoMeta ? p.metaCid : '' }));
 
   const quotes = useReadContracts({ contracts: [zeroAddress, TEST_USD].map((a) => ({ address: PORTAL, abi: portalAbi, functionName: 'launchQuoteConfig', args: [0, a] }) as const), query: { staleTime: 60_000 } });
   const bnbPrice = Number(formatEther((quotes.data?.[0].result as [boolean, bigint] | undefined)?.[1] ?? 0n));
@@ -72,7 +76,7 @@ export function SealedCreate({ factory }: { factory: Address }) {
     return job.cancel;
   }, [step, salt]);
 
-  const env = parse(f.envelope, q.decimals), min = parse(f.min, q.decimals), max = parse(f.max, q.decimals), dep = parse(f.creatorDep || '0', q.decimals);
+  const env = toUnits(f.envelope, q.decimals), min = toUnits(f.min, q.decimals), max = toUnits(f.max, q.decimals), dep = toUnits(f.creatorDep || '0', q.decimals);
   const errors = useMemo<Errors[]>(() => {
     const a: Errors = {}, b: Errors = {}, c: Errors = {};
     const len = (x: string) => new TextEncoder().encode(x.trim()).length;
@@ -87,14 +91,19 @@ export function SealedCreate({ factory }: { factory: Address }) {
     if (dep && dep > 0n && !(n(f.lock) >= 1 && n(f.lock) <= 365)) b.lock = s('e.lock');
     if (f.gateToken.trim() || f.gateMin.trim()) {
       if (!gateOk) b.gateToken = s('e.addr');
-      else if (gate.data && gateDec === undefined) b.gateToken = s('c.gateBad');
-      if (!(n(f.gateMin) > 0)) b.gateMin = s('e.gateMin');
+      else if (gateDec === undefined) b.gateToken = s('c.gateBad');
+      if (!((toUnits(f.gateMin, gateDec ?? 18) ?? 0n) > 0n)) b.gateMin = s('e.gateMin');
     }
     for (const k of ['buy', 'sell'] as const) if (!(n(f[k]) >= 1 && n(f[k]) <= 10)) c[k] = s('e.tax');
     if (!(n(f.taxDays) >= 1 && n(f.taxDays) <= 3650)) c.taxDays = s('e.taxDays');
     const parts = [f.toCreator, f.toBurn, f.toLp].map(n);
     if (parts.some((x) => !(x >= 0)) || Math.round(parts.reduce((x, y) => x + y, 0) * 100) !== 10_000) c.toCreator = s('c.splitHint');
     if (f.beneficiary.trim() && !isAddress(f.beneficiary.trim())) c.beneficiary = s('e.addr');
+    for (const e of [b, c])
+      for (const k of Object.keys(e) as (keyof Form)[]) {
+        const two = (k === 'toCreator' ? [f.toCreator, f.toBurn, f.toLp] : [String(f[k])]).map(unclear).find(Boolean);
+        if (two) e[k] = t('v.unclear', { a: two[0], b: two[1] });
+      }
     return [a, b, c, {}];
   }, [f, s, env, min, max, dep, floor, q, gateOk, gateDec, gate.data]);
   const err = (k: keyof Form) => (touched ? errors[step]![k] ?? null : null);
@@ -129,7 +138,7 @@ export function SealedCreate({ factory }: { factory: Address }) {
       const config = {
         name: f.name.trim(), symbol: f.symbol.trim(), meta: f.metaCid, salt: salt.salt, quote: q.address, envelope: env!, minRaise: min!, maxRaise: max!, minWallets: n(f.wallets), startDelay: f.delay, duration: f.duration,
         buyTaxBps: bps(f.buy), sellTaxBps: bps(f.sell), taxDuration: Math.round(n(f.taxDays) * 86_400), creatorTaxBps: bps(f.toCreator), burnBps: bps(f.toBurn), liquidityBps: bps(f.toLp),
-        beneficiary: (f.beneficiary.trim() || zeroAddress) as Address, gateToken: (f.gateToken.trim() || zeroAddress) as Address, gateMinBalance: f.gateToken.trim() ? parseUnits(f.gateMin.trim(), gateDec ?? 18) : 0n,
+        beneficiary: (f.beneficiary.trim() || zeroAddress) as Address, gateToken: (f.gateToken.trim() || zeroAddress) as Address, gateMinBalance: f.gateToken.trim() ? toUnits(f.gateMin, gateDec!)! : 0n,
         creatorDeposit: dep!, creatorLock: dep! > 0n ? Math.round(n(f.lock) * 86_400) : 0,
       };
       const type = sealedLauncherAbi.find((x) => x.type === 'function' && x.name === 'config')!;
@@ -172,11 +181,11 @@ export function SealedCreate({ factory }: { factory: Address }) {
                 <div className="form-grid">
                   {text('name', 'c.name', undefined, { maxLength: 64, placeholder: 'Sealed Cat' })}
                   <Field label={s('c.symbol')} error={err('symbol')}><input value={f.symbol} maxLength={16} placeholder="SCAT" onChange={(e) => set('symbol', e.target.value.toUpperCase())} /></Field>
-                  <div className="span-2"><Field label={s('c.desc')}><textarea rows={3} value={f.description} onChange={(e) => set('description', e.target.value)} /></Field></div>
+                  <div className="span-2"><Field label={s('c.desc')}><textarea rows={3} value={f.description} onChange={(e) => setMeta('description', e.target.value)} /></Field></div>
                   <div className="form-grid three span-2">
-                    <Field label={<>{s('c.web')} {opt}</>}><input value={f.website} placeholder="https://" onChange={(e) => set('website', e.target.value)} /></Field>
-                    <Field label={<>{s('c.x')} {opt}</>}><input value={f.twitter} placeholder="https://x.com/…" onChange={(e) => set('twitter', e.target.value)} /></Field>
-                    <Field label={<>{s('c.tg')} {opt}</>}><input value={f.telegram} placeholder="https://t.me/…" onChange={(e) => set('telegram', e.target.value)} /></Field>
+                    <Field label={<>{s('c.web')} {opt}</>}><input value={f.website} placeholder="https://" onChange={(e) => setMeta('website', e.target.value)} /></Field>
+                    <Field label={<>{s('c.x')} {opt}</>}><input value={f.twitter} placeholder="https://x.com/…" onChange={(e) => setMeta('twitter', e.target.value)} /></Field>
+                    <Field label={<>{s('c.tg')} {opt}</>}><input value={f.telegram} placeholder="https://t.me/…" onChange={(e) => setMeta('telegram', e.target.value)} /></Field>
                   </div>
                   <div className="span-2 meta-box">
                     <div className="row gap wrap-row">

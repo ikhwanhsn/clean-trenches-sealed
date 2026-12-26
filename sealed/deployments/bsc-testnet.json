@@ -1,13 +1,13 @@
 {
   "chainId": 97,
   "network": "bsc-testnet",
-  "factory": "0xded6E8a8C4662b24A91da2822a29952ffEAE03f4",
-  "launcherImplementation": "0x37aEf47434387C4F171BEAD7F566DB7942BF74F2",
-  "sealedAsset": "0xB3858c8B91408Da7E5EBA2936A4B258a78FDCA43",
+  "factory": "0xED2B6F655cdf11127518216b1CB40d582F9174d9",
+  "launcherImplementation": "0xE1F141949Fb51353850Cb071A800f6D5ce79D689",
+  "sealedAsset": "0xcc13d073CF6dE155C5fC1b62FebFC29F6dCb3dfc",
   "treasury": "0xbC4a391e0dc015FE4A3376A7616B52BA703F57CC",
-  "deployBlock": 150245805,
+  "deployBlock": 150684307,
   "txs": {
-    "sealedAsset": "0x93226460f9cf9cbe0ac4599c5e493e9eccc1ffc1ef5aea29942b9e239aa7afd5",
-    "factory": "0x38612880bac64182990df55735ec5b8e1f9fcd27ea2ca8d2fe30edee1e0c2a82"
+    "sealedAsset": "0x1c21e196b095a678cf37d6ed289c2db1dd14f4804ffec433fafb55948f2c0022",
+    "factory": "0xee079689f16f8b688e5d11c8c1dcf83619906163ad88b2d4b91c80d7c2401888"
   }
 }

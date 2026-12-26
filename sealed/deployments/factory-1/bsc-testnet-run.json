@@ -1,0 +1,167 @@
+{
+  "at": "2026-12-24T00:26:05.833Z",
+  "factory": "0xded6E8a8C4662b24A91da2822a29952ffEAE03f4",
+  "launcher": "0xe0c149395D386d9c3d320BA27B366c6fBA1Dd7C8",
+  "token": "0x7A188F78Bf1006Aa08B9ddA21CFe2aAb798B7777",
+  "pool": "0x346328b7a63eAa44F2B275F196DA76B279e6ea7a",
+  "shares": "0x99D49EceA28bE93999170Cb989df85e328d708ff",
+  "cash": "0xBF452667C356571416626c3220922fb6Eb76A979",
+  "missedLauncher": "0x09E1cfeC3029DF6DE4DA7303DD1Fd9d62C4F81Cc",
+  "txs": [
+    {
+      "step": "create SCAT (Portal.newLauncher)",
+      "hash": "0x230165f81633893335fccab041dc23a3b67261181de2cf75ed4697aaf71aba79",
+      "gas": 794889
+    },
+    {
+      "step": "user1: mint test USD",
+      "hash": "0x03af0e027d68eee761e37b4d30e1c73c651dd74cdd0ec589f6f8e5eaf57f6e26",
+      "gas": 51202
+    },
+    {
+      "step": "user1: approve",
+      "hash": "0x5679941e1eaaba73e7fe6112f514039be3fe180f59dcdceee66e177260c846bf",
+      "gas": 46247
+    },
+    {
+      "step": "user1: seal",
+      "hash": "0x2fa066a3858563d2b33a462952921555b93df3f9001f8269f208d32fbd06f7e1",
+      "gas": 521828
+    },
+    {
+      "step": "user2: mint test USD",
+      "hash": "0x17fbb8b9713df52cd70a10b2d230b84d6d5c96d504570874109cfce7a0e6701c",
+      "gas": 51202
+    },
+    {
+      "step": "user2: approve",
+      "hash": "0x9819e1c1fa0d9c5b337a23cc769ea89996576b0610c2416360e8c8bd636599ca",
+      "gas": 46247
+    },
+    {
+      "step": "user2: seal",
+      "hash": "0x2bbb6a216be2da913538f15cdc37dc3c29590bb800211a9cad1d0142e9069e77",
+      "gas": 487640
+    },
+    {
+      "step": "user3: mint test USD",
+      "hash": "0xfc50a37197e231243a2da6d7b30b890282a93771097a622dc3a2d83a0d2e34bc",
+      "gas": 51202
+    },
+    {
+      "step": "user3: approve",
+      "hash": "0x0743e87aa9ef9b5ee7acd60c38bdb0fc2e733ee276fe08bff4bdbbc33fc2d6c7",
+      "gas": 46247
+    },
+    {
+      "step": "user3: seal",
+      "hash": "0x72729c7075dea2099b03c28d8ca1b294e325e169c77204eb7a11bef30cbd8ebb",
+      "gas": 487628
+    },
+    {
+      "step": "user3: seal again (new amount)",
+      "hash": "0xee442cf343e683d25adce68702b1ba65439a9e5553411d251a87b1a91c7f0abf",
+      "gas": 419186
+    },
+    {
+      "step": "close",
+      "hash": "0x90b9591556bcf0272e428a5bb06c0a28b983bc7f887a0e9bb7e3d4b5a103545d",
+      "gas": 172368
+    },
+    {
+      "step": "finalize: launch on Flap",
+      "hash": "0x900e200f86665f964899bb4ee9bb82dd72cb04f72bd313e504f25902a6b2b0fb",
+      "gas": 5952736
+    },
+    {
+      "step": "claim for all three wallets",
+      "hash": "0xeff4580ab82e3a119b572fad7a1d62fbf05f7a9d241250586f043ea18a862cdb",
+      "gas": 2363778
+    },
+    {
+      "step": "user1: take out tokens",
+      "hash": "0x970ee4cbe07d285d0c878bed762a5967b66c626fa8ccdc16845b8475797aa8c0",
+      "gas": 463598
+    },
+    {
+      "step": "user1: receive tokens",
+      "hash": "0x0c995791e60d5613b3e08f71a4f8edb35430947f38245f2bad5f5594d958de90",
+      "gas": 496339
+    },
+    {
+      "step": "user1: approve the DEX",
+      "hash": "0xd36ddb83f037263ae627e6989fa861e800a7c4099dd3e7ec3e298bf71d48f023",
+      "gas": 48819
+    },
+    {
+      "step": "user1: sell half on PancakeSwap",
+      "hash": "0x3dc5f2934bb4c0b3adb2d2a9c7cbfa77fca7fafb08c962bcbf1e401bc7fd41f8",
+      "gas": 254045
+    },
+    {
+      "step": "create SMISS (Portal.newLauncher)",
+      "hash": "0x341ab7c5d20bf56b7cc7c37f4eecd7fb02d33cc5bd520bd0716a4cdda1a983b1",
+      "gas": 778135
+    },
+    {
+      "step": "user1: mint test USD",
+      "hash": "0x22025e268f3ea6b8a3dbe493e5393a860ac7edd22bf9e6ca517c8c6f1df0e6e0",
+      "gas": 34102
+    },
+    {
+      "step": "user1: approve",
+      "hash": "0x46ce4e0b6be24cb9afbfd7c57562caf2be9234ec21af1d425d1b183af864108c",
+      "gas": 46247
+    },
+    {
+      "step": "user1: seal",
+      "hash": "0x59f72d37b87cfe3ee2a852d2582213759eb4105a645b48bd89ecdca1df06b385",
+      "gas": 526640
+    },
+    {
+      "step": "user2: mint test USD",
+      "hash": "0x2b38d072d09875d4a1d23bde79d3937806c34e0e69996c79d80aa6b0a9a6bad9",
+      "gas": 51202
+    },
+    {
+      "step": "user2: approve",
+      "hash": "0x3eab2e7c2e61d7e7bb76508281142a093b77c52397e44a3e583b046d99965a13",
+      "gas": 46247
+    },
+    {
+      "step": "user2: seal",
+      "hash": "0xd7a56f6815b7bef53b950f505c7364fda1d6bdf7dfe3ad78cbf58c6fb1e2a424",
+      "gas": 487616
+    },
+    {
+      "step": "user3: mint test USD",
+      "hash": "0x9c6226505cb9d967e614b93d08a58342ce84dc891190190013e4e5c78b38209f",
+      "gas": 51202
+    },
+    {
+      "step": "user3: approve",
+      "hash": "0x97a83986989854df7a0100cba477a3140d300d929a360fea413de28b1b7d3def",
+      "gas": 46247
+    },
+    {
+      "step": "user3: seal",
+      "hash": "0x5c4a864026445a459340aef06b2aab2e80a322296cd09043dba1904ec2b6dd89",
+      "gas": 487616
+    },
+    {
+      "step": "close",
+      "hash": "0xb904034bd63aae7daf86102faf319dea6b41d3bd3c39aee9896e2a91cc029a23",
+      "gas": 172368
+    },
+    {
+      "step": "finalize: minimum missed",
+      "hash": "0x1b4a4b0c19964450d810ac33cc04c66910139e72bd5516e66a4f9212a209e65f",
+      "gas": 373426
+    },
+    {
+      "step": "refund for all three wallets",
+      "hash": "0x9950888037c2bb07ed6b8cfe8be3d5b9f364bf056400a83abeb78a9338706d76",
+      "gas": 175657
+    }
+  ]
+}

@@ -20,6 +20,29 @@ To run it yourself: `cd web && pnpm install && pnpm dev`, then open http://local
 
 | Launch | What it shows | Transactions |
 |---|---|---|
+| [`SCAT`](https://testnet.bscscan.com/address/0xDD25f0ff85eea1717e6BF3626CD3A6057c08dd1d) | A whole launch: three envelopes, one number changed, 2,000 USD opened, token and pool on Flap, tokens taken out and half sold | [encrypted deposit](https://testnet.bscscan.com/tx/0xa8d7a020d2611d1a35e2b3b833ada1c15f73860fa347b0b6377d5f113008bb65), [changed amount](https://testnet.bscscan.com/tx/0xcc23113782715a4a977899fa25ad65fedd714ab1aaec371cb854fc4d5af429d9), [close](https://testnet.bscscan.com/tx/0x9b5c188b2f9cc1ca4b93439dc267deafdf8ab58e24a4d6762431745b2454dc46), [launch on Flap](https://testnet.bscscan.com/tx/0x01e9f6a50317a93cecb750cc6911e1659c8c0a8618f443ad691f2f266c031e9a), [claim](https://testnet.bscscan.com/tx/0x928615136e9ba7f7b9aae1ff72e0620c9388d82795644b1b07862cd286622654), [sale](https://testnet.bscscan.com/tx/0x4ea790abe8f68b1af258f8d4d1e426c17190d49f20f9ea423b826b69f4274f9f) |
+| [`SMISS`](https://testnet.bscscan.com/address/0xc695EF6e9923d8C48ffcB4337eE51F5F24C24F7b) | A missed minimum: Zama opens a zero, never the real total, and whole envelopes go back | [zero opened](https://testnet.bscscan.com/tx/0x0bc48d5340455a14c59792fdcdf2e2899cb344a5b50d613379602db315e21d10), [refund](https://testnet.bscscan.com/tx/0x7275b6b97794e1f761330de860685e4ba93de7e3379dd7002eb3d022ba1aea83) |
+| [`DAY`](https://testnet.bscscan.com/address/0x2de64E17d97ec8Ba579E4e8aD916cC153A49F6E5) | Open until 2 January 2027, for anyone to try | [created](https://testnet.bscscan.com/tx/0xdeab88c48fb0fadd86589041b2678be5ed472a6973a1b363bb7ed04fa3443b28) |
+| [`SHIFT`](https://testnet.bscscan.com/address/0x56A51F747a6d5AefFe91af15aF18e961Cb572c61) | Opens on 2 January 2027, before `DAY` closes, and stays open until 9 January | [created](https://testnet.bscscan.com/tx/0x36a9d3ec054de7673edde689b5480b093933cd93bf07d954cb88735585a06803) |
+
+The runs also checked what must fail: another wallet could not read a number, nobody could open a single amount in public, and an address that had been given access lost it when the owner took it back (that last one on the first factory, below).
+
+| Contract | Address | Source |
+|---|---|---|
+| SealedLauncherFactory | [`0xED2B6F655cdf11127518216b1CB40d582F9174d9`](https://testnet.bscscan.com/address/0xED2B6F655cdf11127518216b1CB40d582F9174d9) | [verified on Sourcify](https://repo.sourcify.dev/97/0xED2B6F655cdf11127518216b1CB40d582F9174d9) |
+| SealedLauncher, copied by every launch | [`0xE1F141949Fb51353850Cb071A800f6D5ce79D689`](https://testnet.bscscan.com/address/0xE1F141949Fb51353850Cb071A800f6D5ce79D689) | [verified on Sourcify](https://repo.sourcify.dev/97/0xE1F141949Fb51353850Cb071A800f6D5ce79D689) |
+| SealedAsset, copied for tokens and change | [`0xcc13d073CF6dE155C5fC1b62FebFC29F6dCb3dfc`](https://testnet.bscscan.com/address/0xcc13d073CF6dE155C5fC1b62FebFC29F6dCb3dfc) | [verified on Sourcify](https://repo.sourcify.dev/97/0xcc13d073CF6dE155C5fC1b62FebFC29F6dCb3dfc) |
+
+All wallets in these runs are our own test wallets. They show that the contracts work, not that people use them. Every transaction is listed in [`sealed/deployments/`](sealed/deployments) and at `/sealed/proof`.
+
+### The first factory, and why we replaced it
+
+Our first factory ran from 24 to 26 December 2026. We found a flaw in its encrypted money token, `SealedAsset`: once the encrypted supply was full (2^64 units, about 18 trillion test USD), `wrap` would have taken a deposit and credited nothing, because encrypted additions do not revert. Anyone can mint the test dollar, so anyone could have filled it. No launch was affected. Contracts here cannot be upgraded, so we fixed `wrap` to refuse such a deposit, added a test, and deployed a new factory. Nothing else in the contracts changed.
+
+The launches of the first factory still work and are still listed in the app and on the proof page:
+
+| Launch | What it shows | Transactions |
+|---|---|---|
 | [`SCAT`](https://testnet.bscscan.com/address/0xe0c149395D386d9c3d320BA27B366c6fBA1Dd7C8) | A whole launch: three envelopes, one number changed, 2,000 USD opened, token and pool on Flap, tokens taken out and half sold | [encrypted deposit](https://testnet.bscscan.com/tx/0x2fa066a3858563d2b33a462952921555b93df3f9001f8269f208d32fbd06f7e1), [changed amount](https://testnet.bscscan.com/tx/0xee442cf343e683d25adce68702b1ba65439a9e5553411d251a87b1a91c7f0abf), [close](https://testnet.bscscan.com/tx/0x90b9591556bcf0272e428a5bb06c0a28b983bc7f887a0e9bb7e3d4b5a103545d), [launch on Flap](https://testnet.bscscan.com/tx/0x900e200f86665f964899bb4ee9bb82dd72cb04f72bd313e504f25902a6b2b0fb), [claim](https://testnet.bscscan.com/tx/0xeff4580ab82e3a119b572fad7a1d62fbf05f7a9d241250586f043ea18a862cdb), [sale](https://testnet.bscscan.com/tx/0x3dc5f2934bb4c0b3adb2d2a9c7cbfa77fca7fafb08c962bcbf1e401bc7fd41f8) |
 | [`OVER`](https://testnet.bscscan.com/address/0xe70604E961bCEbC2C6dF95a2984E7D8c8726EEE9) | More than the maximum: 2,500 USD committed, 2,000 used, everyone keeps the same fraction and gets encrypted change | [launch on Flap](https://testnet.bscscan.com/tx/0x54b1d7b184e4a00e5b840e051916817af7eb209f87b726e68f02d17340420e8f), [claim](https://testnet.bscscan.com/tx/0xb6a0784641de370fafb7bfede7ec4df1a7bdecdfde5423bb3f6280c472f47ef3) |
 | [`SMISS`](https://testnet.bscscan.com/address/0x09E1cfeC3029DF6DE4DA7303DD1Fd9d62C4F81Cc) | A missed minimum: Zama opens a zero, never the real total, and whole envelopes go back | [zero opened](https://testnet.bscscan.com/tx/0x1b4a4b0c19964450d810ac33cc04c66910139e72bd5516e66a4f9212a209e65f), [refund](https://testnet.bscscan.com/tx/0x9950888037c2bb07ed6b8cfe8be3d5b9f364bf056400a83abeb78a9338706d76) |
@@ -27,15 +50,7 @@ To run it yourself: `cd web && pnpm install && pnpm dev`, then open http://local
 | [`OPEN`](https://testnet.bscscan.com/address/0xe6C6B851D5d88d0AeC5881657Ee7bA3310bE14c1) | Open until 31 December 2026, for anyone to try | [created](https://testnet.bscscan.com/tx/0x4688268b9ff7e8d572a203bdd0fcbea860f17ddc1468718aecefd31f84e657e8) |
 | [`NIGHT`](https://testnet.bscscan.com/address/0x55D9cF23e97a6C5d5C65bCA940dF2912EB380b44) | Also open until 31 December. Created and joined through the app in a browser | [created](https://testnet.bscscan.com/tx/0xc023c620cda98c54e5a491441d238fbc031354ef30232ea6facf261d321ffbdf), [encrypted deposit](https://testnet.bscscan.com/tx/0x13d4299a4e2b4de8067c8fd2f7d62106abdfa97ee2a26a9cad57fb199036cd31) |
 
-The runs also checked what must fail: another wallet could not read a number, nobody could open a single amount in public, and an address that had been given access lost it when the owner took it back. One more launch, `FULL`, was refunded after one envelope because we restarted our script.
-
-| Contract | Address | Source |
-|---|---|---|
-| SealedLauncherFactory | [`0xded6E8a8C4662b24A91da2822a29952ffEAE03f4`](https://testnet.bscscan.com/address/0xded6E8a8C4662b24A91da2822a29952ffEAE03f4) | [verified on Sourcify](https://repo.sourcify.dev/97/0xded6E8a8C4662b24A91da2822a29952ffEAE03f4) |
-| SealedLauncher, copied by every launch | [`0x37aEf47434387C4F171BEAD7F566DB7942BF74F2`](https://testnet.bscscan.com/address/0x37aEf47434387C4F171BEAD7F566DB7942BF74F2) | [verified on Sourcify](https://repo.sourcify.dev/97/0x37aEf47434387C4F171BEAD7F566DB7942BF74F2) |
-| SealedAsset, copied for tokens and change | [`0xB3858c8B91408Da7E5EBA2936A4B258a78FDCA43`](https://testnet.bscscan.com/address/0xB3858c8B91408Da7E5EBA2936A4B258a78FDCA43) | [verified on Sourcify](https://repo.sourcify.dev/97/0xB3858c8B91408Da7E5EBA2936A4B258a78FDCA43) |
-
-All wallets in these runs are our own test wallets. They show that the contracts work, not that people use them. Every transaction is listed in [`sealed/deployments/`](sealed/deployments) and at `/sealed/proof`.
+One more launch, `FULL`, was refunded after one envelope because we restarted our script. The first contracts: [factory](https://repo.sourcify.dev/97/0xded6E8a8C4662b24A91da2822a29952ffEAE03f4), [launcher](https://repo.sourcify.dev/97/0x37aEf47434387C4F171BEAD7F566DB7942BF74F2), [asset](https://repo.sourcify.dev/97/0xB3858c8B91408Da7E5EBA2936A4B258a78FDCA43), all verified on Sourcify.
 
 ## What Zama's judges ask
 
@@ -46,7 +61,7 @@ All wallets in these runs are our own test wallets. They show that the contracts
 | Who can decrypt it? | Each wallet reads its own number. A wallet can let one more address read it until a date it sets, and take that back. The creator, Flap and we cannot |
 | Does it work end to end on BSC testnet? | Yes, see the proof above: encrypt, change, close, decrypt with proof, launch on Flap, claim, take tokens out, sell, refund |
 | Is it simple to use? | One button per step. Reading your own number is one signature and no transaction |
-| Is it ready for mainnet? | Not yet. 35 unit and fuzz tests, 9 tests against Flap's deployed contracts, no admin keys, and a threat model below. Missing: an independent audit, Flap's approval of the factory, and Zama on BNB Chain mainnet |
+| Is it ready for mainnet? | Not yet. 37 unit and fuzz tests, 9 tests against Flap's deployed contracts, no admin keys, and a threat model below. Missing: an independent audit, Flap's approval of the factory, and Zama on BNB Chain mainnet |
 
 **The design in one line:** Zama hides numbers inside contracts, not the money that moves into them. So the contract itself makes every wallet send exactly the same amount, and gives exactly the same amount back if there is no launch.
 
@@ -147,7 +162,7 @@ What the public cannot check is a single wallet's share. Each wallet checks its 
 | `contracts/src/SealedLauncherFactory.sol` | Flap launcher factory; makes immutable clones |
 | `contracts/src/flap/` | Flap's interfaces and base contracts, from [flap-sh/FlapPoolLaunchVaultExample](https://github.com/flap-sh/FlapPoolLaunchVaultExample) at 29334f6 |
 
-Limits worth knowing: three accounts fit in one `claim` transaction under Zama's compute limit. BNB is counted in gwei and dollars in millionths inside the encrypted numbers.
+Limits worth knowing: three accounts fit in one `claim` transaction under Zama's compute limit. BNB is counted in gwei and dollars in millionths inside the encrypted numbers. The encrypted supply of one money token is capped at 2^64 units, about 18 trillion dollars, and all launches of a factory that raise the same money share it. Somebody who fills it makes every later launch in that money fail, and refunds open 24 hours after the window. That needs 18 trillion real dollars, or a test dollar that is free to mint, as on this testnet.
 
 ## Run it
 

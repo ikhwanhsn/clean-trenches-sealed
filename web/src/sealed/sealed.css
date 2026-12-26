@@ -142,3 +142,5 @@ button.wh-col:active .wh-block { transform: translateY(3px); }
 }
 .sl-src { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
 @media (max-width: 760px) { .sl-src { justify-content: flex-start; } }
+.sl-readers { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.sl-readers li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

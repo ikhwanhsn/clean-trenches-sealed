@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-26T07:21:44.112Z",
+  "factory": "0xED2B6F655cdf11127518216b1CB40d582F9174d9",
+  "launchers": [
+    "0x56A51F747a6d5AefFe91af15aF18e961Cb572c61"
+  ],
+  "txs": [
+    {
+      "step": "create SHIFT (Portal.newLauncher)",
+      "hash": "0x36a9d3ec054de7673edde689b5480b093933cd93bf07d954cb88735585a06803",
+      "gas": 778356
+    }
+  ]
+}

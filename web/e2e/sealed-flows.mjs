@@ -78,6 +78,8 @@ await button('Read my balances').click({ timeout: T });
 await page.locator('.sl-hold b').first().waitFor({ timeout: T });
 await ok(`claimed and read: ${(await page.locator('.sl-hold').innerText()).replace(/\s+/g, ' ')}`);
 const [tokens, change] = [page.locator('.action', { hasText: 'Take out FSEAL' }), page.locator('.action', { hasText: 'Take out change' })];
+await tokens.locator('input').fill('1,000');
+if (!(await tokens.locator('.field-error').count()) || (await tokens.locator('.btn-block').isEnabled())) throw new Error('1,000 can mean two amounts and is not refused');
 await tokens.locator('input').fill('1000000');
 await tokens.getByRole('button', { name: /^Take out/ }).click();
 await tokens.locator('.tx-ok').waitFor({ timeout: T });

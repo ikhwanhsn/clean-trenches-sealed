@@ -1,6 +1,7 @@
 import { createConfig, createConnector, createStorage, http, injected } from 'wagmi';
 import { bscTestnet } from 'viem/chains';
-import { defineChain, getAddress, type Address, type Chain } from 'viem';
+import { defineChain, defineTransactionRequest, getAddress, numberToHex, type Address, type Chain } from 'viem';
+import { getWalletClient } from 'wagmi/actions';
 import testnet from './testnet.json';
 import { testWallet } from './testWallet';
 
@@ -29,8 +30,10 @@ export const LOCAL = NET === 'local';
 export const LOCAL_RPC = '/sealed-rpc';
 export const TESTNET_RPC: string = import.meta.env.VITE_TESTNET_RPC || 'https://bsc-testnet-rpc.publicnode.com';
 
+// Without this the request a wallet gets does not say which chain it is for. With it, a wallet on another chain refuses.
+const formatters = { transactionRequest: defineTransactionRequest({ format: (r: { chainId?: number }) => (r.chainId ? { chainId: numberToHex(r.chainId) } : {}) as object }) };
 const localFork = defineChain({ ...bscTestnet, name: 'BSC testnet fork (local)', rpcUrls: { default: { http: [LOCAL_RPC] } } });
-export const SEALED_CHAIN: Chain = LOCAL ? localFork : bscTestnet;
+export const SEALED_CHAIN: Chain = { ...(LOCAL ? localFork : bscTestnet), formatters };
 export const EXPLORER = 'https://testnet.bscscan.com';
 
 export const PORTAL: Address = '0x000042108465206185A077Edc3F3fd2b49060000';
@@ -38,6 +41,8 @@ export const TOKEN_IMPL: Address = '0x7777c57ff7dc441c1715b2e36fa581c48B782222';
 export const TEST_USD: Address = '0x190C989D5665a0e404B444b53CAE9AbCfb600157';
 /** Zama's access list: who may decrypt what. The local fork has its own copy. */
 export const ZAMA_ACL: Address = LOCAL ? '0x50157CFfD6bBFA2DECe204a89ec419c23ef5755D' : '0x9Adac873Ae2f737AF011f0778305Cff0B220ac36';
+/** Factories we replaced. Their launches stay listed and still work. */
+export const EARLIER = (testnet.earlier as { factory: string }[]).map((x) => x.factory as Address);
 /** Three payouts fit into one transaction under Zama's compute limit. */
 export const CLAIM_BATCH = 3;
 
@@ -115,3 +120,6 @@ export const sealedWagmi = createConfig({
   transports: { [SEALED_CHAIN.id]: http(LOCAL ? `${window.location.origin}${LOCAL_RPC}` : TESTNET_RPC) },
   pollingInterval: LOCAL ? 1_000 : 3_000,
 });
+
+/** Call before asking for a signature: throws while the wallet is on another chain. */
+export const needChain = () => getWalletClient(sealedWagmi, { chainId: SEALED_CHAIN.id });

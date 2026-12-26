@@ -21,6 +21,8 @@ contract Deploy is Script {
         }
         require(block.chainid == 97, "testnet only");
         if (treasury == address(0)) treasury = msg.sender;
+        uint256 feeBps = vm.envOr("FEE_BPS", uint256(100));
+        require(feeBps <= 300, "FEE_BPS above 300");
         SealedLauncherFactory.Quote[] memory quotes = new SealedLauncherFactory.Quote[](2);
         quotes[0] = SealedLauncherFactory.Quote(address(0), 9, 1e9, "Sealed BNB", "sBNB");
         quotes[1] = SealedLauncherFactory.Quote(TEST_USD, 6, 1e12, "Sealed test USD", "sUSD");
@@ -28,7 +30,7 @@ contract Deploy is Script {
         address asset = vm.envOr("ASSET", address(0));
         if (asset == address(0)) asset = address(new SealedAsset());
         factory = new SealedLauncherFactory(
-            PORTAL, treasury, uint16(vm.envOr("FEE_BPS", uint256(100))), asset, quotes
+            PORTAL, treasury, uint16(feeBps), asset, quotes
         );
         vm.stopBroadcast();
         console.log("SealedLauncherFactory", address(factory));

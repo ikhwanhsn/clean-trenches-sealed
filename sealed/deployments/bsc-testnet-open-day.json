@@ -1,0 +1,59 @@
+{
+  "at": "2026-12-26T07:21:31.253Z",
+  "factory": "0xED2B6F655cdf11127518216b1CB40d582F9174d9",
+  "launchers": [
+    "0x2de64E17d97ec8Ba579E4e8aD916cC153A49F6E5"
+  ],
+  "txs": [
+    {
+      "step": "create DAY (Portal.newLauncher)",
+      "hash": "0xdeab88c48fb0fadd86589041b2678be5ed472a6973a1b363bb7ed04fa3443b28",
+      "gas": 777455
+    },
+    {
+      "step": "user1: mint test USD",
+      "hash": "0xd23de4b94bbf313f63525c4d527c84832f84ec6aacb23331e696f7191cb0c7e9",
+      "gas": 34102
+    },
+    {
+      "step": "user1: approve",
+      "hash": "0x10d94e6481d88de28b34cec6b35ee28063404ac7747ec8b45e62172d8150958f",
+      "gas": 46247
+    },
+    {
+      "step": "user1: seal",
+      "hash": "0x7b90f05c928f9df84e96ea9cb5ef386f09716999d59ede2e30af83543b458dab",
+      "gas": 526640
+    },
+    {
+      "step": "user2: mint test USD",
+      "hash": "0xf4a5c59360862ee354434b2bf000ec6d51dddbfda55cad21f1a5aecee40c11dd",
+      "gas": 34102
+    },
+    {
+      "step": "user2: approve",
+      "hash": "0xfffb770e211e878db7c11f6dce5490382ac07c208c48b3f252595a3a26d41dab",
+      "gas": 46247
+    },
+    {
+      "step": "user2: seal",
+      "hash": "0x746fd1cc9d292933abdae390c39d310d6d6db004034b183ab93b95617dc71dee",
+      "gas": 492416
+    },
+    {
+      "step": "user3: mint test USD",
+      "hash": "0x8ff124cbea87e69354cc6f1cb495eb2b8d51df00f3a35c011a7ea6ad80fa5b4e",
+      "gas": 34102
+    },
+    {
+      "step": "user3: approve",
+      "hash": "0x4b6ae036d0b15a7e0ecfac6916c6be51091e5f893b9c27eeed16c85989494d79",
+      "gas": 46247
+    },
+    {
+      "step": "user3: seal",
+      "hash": "0xc2647216dac097a1ca79154b3b5a908aa74a29e7d7be542444dcf82c45187476",
+      "gas": 492428
+    }
+  ]
+}

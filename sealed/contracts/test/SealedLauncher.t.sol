@@ -111,6 +111,33 @@ contract SealedLauncherTest is SealedBase {
         assertEq(MockToken(l.token()).balanceOf(address(l)), 0);
     }
 
+    /// Launches with the same quote share one cash token. Whatever each of them does, everyone can take all of it out.
+    function testFuzz_twoLaunchesShareTheCashToken(uint64[6] memory amounts, uint64 again, uint64 max_) public {
+        SealedConfig memory c = _usdConfig();
+        c.maxRaise = uint64(bound(max_, c.minRaise, 3_000 * USD));
+        SealedLauncher one = _create(c);
+        c.salt = _salt();
+        SealedLauncher two = _create(c);
+        for (uint256 i; i < 3; ++i) {
+            _seal(one, names[i], amounts[i]);
+            _seal(two, names[i], uint64(bound(amounts[i + 3], 0, c.envelope)));
+        }
+        _seal(two, names[0], uint64(bound(again, 0, c.envelope)));
+        vm.warp(one.endTime());
+        SealedLauncher[2] memory both = [one, two];
+        for (uint256 i; i < 2; ++i) {
+            both[i].close();
+            if (_finalize(both[i]) == 0) both[i].refund(_accounts(3));
+            else both[i].claim(_accounts(3));
+            assertEq(MockUSD(usd).balanceOf(address(both[i])), 0);
+        }
+        SealedAsset cash = one.cash();
+        for (uint256 i; i < 3; ++i) {
+            if (_balance(cash, names[i]) > 0) _unwrapAll(cash, names[i]);
+        }
+        assertLe(MockUSD(usd).balanceOf(address(cash)), 12 * 1e12, "dust only");
+    }
+
     // ───────────────────────────── what stays hidden ─────────────────────
 
     function test_privacy_everyDepositLooksTheSame() public {

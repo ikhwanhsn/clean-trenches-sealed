@@ -45,12 +45,12 @@ function actor(name: string, account: Account | Address): Actor {
 }
 
 /** Creator first, then depositors. Testnet keys come from the environment, local ones are anvil's unlocked accounts. */
-export async function actors(): Promise<Actor[]> {
+export async function actors(keys = ["DEPLOYER_KEY", "USER1_KEY", "USER2_KEY", "USER3_KEY", "USER4_KEY"]): Promise<Actor[]> {
   if (LOCAL) {
     const accounts = (await pub.request({ method: "eth_accounts" as never })) as Address[];
     return accounts.map((a, i) => actor(i === 0 ? "deployer" : `demo ${i}`, getAddress(a)));
   }
-  return ["DEPLOYER_KEY", "USER1_KEY", "USER2_KEY", "USER3_KEY", "USER4_KEY"].map((k) => {
+  return keys.map((k) => {
     if (!process.env[k]) throw new Error(`${k} is not set`);
     return actor(k.replace("_KEY", "").toLowerCase(), privateKeyToAccount(process.env[k] as Hex));
   });

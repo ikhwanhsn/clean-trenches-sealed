@@ -17,7 +17,10 @@ const launchers = run.launchers ?? [run.launcher, run.missedLauncher];
 if (groups.length !== launchers.length) throw new Error('launches and transactions do not match');
 const file = at('../web/src/sealed/testnet.json');
 const old = read(file);
-const kept = old.factory === factory ? old.launches.filter((l) => !launchers.includes(l.address)) : [];
+// After a new deployment the launches of the old factory move to "earlier". The app keeps listing them.
+const same = old.factory === factory;
+const earlier = same ? old.earlier : [{ factory: old.factory, deployBlock: old.deployBlock, launches: old.launches }, ...old.earlier];
+const kept = same ? old.launches.filter((l) => !launchers.includes(l.address)) : [];
 const launches = [...kept, ...launchers.map((address, i) => ({ address, txs: groups[i] }))];
-writeFileSync(file, `${JSON.stringify({ chainId: 97, network: 'bsc-testnet', factory, deployBlock, launches }, null, 2)}\n`);
+writeFileSync(file, `${JSON.stringify({ chainId: 97, network: 'bsc-testnet', factory, deployBlock, launches, earlier }, null, 2)}\n`);
 console.log(`${launches.length} launches listed`);

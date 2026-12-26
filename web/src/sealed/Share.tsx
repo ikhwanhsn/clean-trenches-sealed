@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { useAccount, useReadContract } from 'wagmi';
-import { getAddress, isAddress, parseAbi, type Address, type Hex } from 'viem';
+import { useQuery } from '@tanstack/react-query';
+import { useAccount, usePublicClient, useReadContract, useReadContracts } from 'wagmi';
+import { getAddress, isAddress, parseAbi, parseAbiItem, type Address, type Hex, type PublicClient } from 'viem';
+import { t } from '../i18n/i18n';
 import { CopyButton, Plate } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { fmtDate, short } from '../lib/format';
@@ -19,37 +21,79 @@ const acl = parseAbi([
 ]);
 const DAY = 86_400;
 
-/** The holder's side: let one address read your number in this launch, and take it back. */
+const given = parseAbiItem('event DelegatedForUserDecryption(address indexed delegator, address indexed delegate, address contractAddress, uint64 delegationCounter, uint64 oldExpirationDate, uint64 newExpirationDate)');
+/** The most blocks the public testnet node searches at once. */
+const SPAN = 10_000n;
+const seen = new Map<string, { next: bigint; who: Set<Address> }>();
+
+/** A block at or a little before a time. */
+async function blockBefore(client: PublicClient, time: number, latest: bigint): Promise<bigint> {
+  const early = async (n: bigint) => Number((await client.getBlock({ blockNumber: n })).timestamp) <= time;
+  let back = SPAN;
+  while (back < latest && !(await early(latest - back))) back *= 2n;
+  let lo = back < latest ? latest - back : 0n, hi = latest;
+  while (hi - lo > SPAN) { const mid = (lo + hi) / 2n; if (await early(mid)) lo = mid; else hi = mid; }
+  return lo;
+}
+
+/** Everyone this wallet ever let read its number in this launch, from the public record. The contract keeps no list. */
+async function everShared(client: PublicClient, l: Sealed, me: Address): Promise<Address[]> {
+  const key = `${l.address}.${me}`;
+  const latest = await client.getBlockNumber();
+  const known = seen.get(key) ?? { next: await blockBefore(client, l.start - l.config.startDelay, latest), who: new Set<Address>() };
+  const starts: bigint[] = [];
+  for (let from = known.next; from <= latest; from += SPAN) starts.push(from);
+  for (let i = 0; i < starts.length; i += 20) {
+    const logs = await Promise.all(starts.slice(i, i + 20).map((from) => client.getLogs({ address: ZAMA_ACL, event: given, args: { delegator: me }, fromBlock: from, toBlock: from + SPAN - 1n < latest ? from + SPAN - 1n : latest })));
+    for (const x of logs.flat()) if (x.args.contractAddress?.toLowerCase() === l.address.toLowerCase()) known.who.add(getAddress(x.args.delegate!));
+  }
+  // The last blocks are read again next time, in case the node was a little behind.
+  known.next = latest > 100n ? latest - 100n : 0n;
+  seen.set(key, known);
+  return [...known.who];
+}
+
+/** The holder's side: let an address read your number in this launch, see who can, and take it back. */
 export function ShareNumber({ l, me, now }: { l: Sealed; me: Address; now: number }) {
-  const memory = `ct.shared.${l.address}.${me}`.toLowerCase();
-  const [text, setText] = useState(() => localStorage.getItem(memory) ?? '');
+  const [text, setText] = useState('');
   const [days, setDays] = useState(7);
   const flow = useFlow();
+  const client = usePublicClient();
   const input = text.trim();
   const who = isAddress(input, { strict: false }) && input.toLowerCase() !== me.toLowerCase() && input.toLowerCase() !== l.address.toLowerCase() ? getAddress(input) : undefined;
-  const until = useReadContract({ address: ZAMA_ACL, abi: acl, functionName: 'getUserDecryptionDelegationExpirationDate', args: [me, who ?? me, l.address], query: { enabled: !!who, refetchInterval: 5_000 } });
-  const active = !!who && Number(until.data ?? 0n) > now;
+  const ever = useQuery({ queryKey: ['shared', l.address, me], queryFn: () => everShared(client!, l, me), enabled: !!client, staleTime: 60_000 });
+  const until = useReadContracts({
+    contracts: (ever.data ?? []).map((a) => ({ address: ZAMA_ACL, abi: acl, functionName: 'getUserDecryptionDelegationExpirationDate', args: [me, a, l.address] }) as const),
+    allowFailure: false, query: { enabled: !!ever.data?.length, refetchInterval: 5_000 },
+  });
+  const readers = (ever.data ?? []).map((a, i) => ({ a, end: Number(until.data?.[i] ?? 0n) })).filter((x) => x.end > now);
+  const failed = ever.isError || until.isError;
   const A = { address: ZAMA_ACL, abi: acl } as const;
   const link = `${window.location.origin}/sealed/${l.address}?from=${me}`;
   return (
     <details className="action sl-share">
-      <summary>{s('sh.title')}</summary>
+      <summary>{s('sh.title')}{readers.length > 0 && ` (${readers.length})`}</summary>
       <p className="action-note">{s('sh.body')}</p>
-      <label className="field"><span className="field-label">{s('sh.who')}</span><input value={text} placeholder="0x" autoComplete="off" spellCheck={false} onChange={(e) => { setText(e.target.value); flow.reset(); }} /></label>
-      {active ? (
+      {ever.isLoading && <p className="hint">{s('sh.looking')}</p>}
+      {failed && <p className="tx tx-error" role="alert">{s('sh.unknown')} <button type="button" className="textb" onClick={() => { void ever.refetch(); void until.refetch(); }}>{t('common.retry')}</button></p>}
+      {readers.length > 0 && (
         <>
-          <p className="action-note"><Icon name="check" /> {s('sh.active', { who: short(who), d: fmtDate(Number(until.data)) })}</p>
-          <p className="hint">{s('sh.link')} <CopyButton text={link} /></p>
-          <button className="btn btn-block" disabled={flow.busy} onClick={() => void flow.run(async (r) => { await r.tx({ ...A, functionName: 'revokeDelegationForUserDecryption', args: [who, l.address] }); localStorage.removeItem(memory); })}>{s('sh.revoke')}</button>
+          <ul className="sl-readers">
+            {readers.map(({ a, end }) => (
+              <li key={a}>
+                <span title={a}><Icon name="check" /> {s('sh.active', { who: short(a), d: fmtDate(end) })}</span>
+                <button type="button" className="btn btn-xs" aria-label={`${s('sh.revoke')}: ${short(a)}`} disabled={flow.busy} onClick={() => void flow.run(async (r) => { await r.tx({ ...A, functionName: 'revokeDelegationForUserDecryption', args: [a, l.address] }); })}>{s('sh.revoke')}</button>
+              </li>
+            ))}
+          </ul>
           <p className="hint">{s('sh.revokeHint')}</p>
-        </>
-      ) : (
-        <>
-          <div className="quick" role="group" aria-label={s('sh.long')}>{[1, 7, 30].map((d) => <button type="button" key={d} aria-pressed={days === d} onClick={() => setDays(d)}>{s(d === 1 ? 'c.day1' : 'c.day.unit', { n: d })}</button>)}</div>
-          <button className="btn btn-block" disabled={!who || flow.busy} onClick={() => void flow.run(async (r) => { await r.tx({ ...A, functionName: 'delegateForUserDecryption', args: [who, l.address, BigInt(now + days * DAY)] }); localStorage.setItem(memory, who!); })}>{s('sh.give')}</button>
-          <p className="hint">{s('sh.public')}</p>
+          <p className="hint">{s('sh.link')} <CopyButton text={link} /></p>
         </>
       )}
+      <label className="field"><span className="field-label">{s('sh.who')}</span><input value={text} placeholder="0x" autoComplete="off" spellCheck={false} onChange={(e) => { setText(e.target.value); flow.reset(); }} /></label>
+      <div className="quick" role="group" aria-label={s('sh.long')}>{[1, 7, 30].map((d) => <button type="button" key={d} aria-pressed={days === d} onClick={() => setDays(d)}>{s(d === 1 ? 'c.day1' : 'c.day.unit', { n: d })}</button>)}</div>
+      <button className="btn btn-block" disabled={!who || flow.busy} onClick={() => void flow.run(async (r) => { await r.tx({ ...A, functionName: 'delegateForUserDecryption', args: [who, l.address, BigInt(now + days * DAY)] }); seen.get(`${l.address}.${me}`)?.who.add(who!); setText(''); })}>{s('sh.give')}</button>
+      <p className="hint">{s('sh.public')}</p>
       <FlowStatus state={flow.state} />
     </details>
   );

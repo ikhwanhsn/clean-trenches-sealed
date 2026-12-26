@@ -3,7 +3,7 @@
 //   pnpm keeper            needs DEPLOYER_KEY (gas only)
 import { actors, chainNow, FACTORY, launcherAt, LOCAL, pub, publicDecrypt, sealedLauncherFactoryAbi, send } from "./lib";
 
-const who = (await actors())[0]!;
+const who = (await actors(["DEPLOYER_KEY"]))[0]!;
 const done = new Set<string>();
 const F = { address: FACTORY, abi: sealedLauncherFactoryAbi } as const;
 console.log(`keeper ${who.address} watching ${FACTORY}`);

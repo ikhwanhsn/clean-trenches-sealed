@@ -102,4 +102,24 @@ contract SealedAssetTest is SealedBase {
         assertEq(_balance(cash, "bob"), 1e9);
         assertEq(_balance(cash, "alice"), 4e9);
     }
+
+    /// Anyone can mint the test dollar. Filling the encrypted supply must not make later wraps vanish.
+    function test_wrap_refusesInsteadOfMintingNothingWhenTheSupplyIsFull() public {
+        SealedAsset usdCash = factory.cashOf(usd);
+        address whale = makeAddr("whale");
+        uint256 all = uint256(type(uint64).max) * 1e12;
+        MockUSD(usd).mint(whale, all);
+        vm.startPrank(whale);
+        MockUSD(usd).approve(address(usdCash), all);
+        usdCash.wrap(whale, type(uint64).max);
+        vm.stopPrank();
+
+        MockUSD(usd).mint(alice, 10 ether);
+        vm.startPrank(alice);
+        MockUSD(usd).approve(address(usdCash), 10 ether);
+        vm.expectRevert(SealedAsset.WrongValue.selector);
+        usdCash.wrap(alice, 10e6);
+        vm.stopPrank();
+        assertEq(MockUSD(usd).balanceOf(alice), 10 ether, "the money stays with its owner");
+    }
 }
