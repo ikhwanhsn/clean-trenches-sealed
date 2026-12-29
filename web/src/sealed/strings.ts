@@ -2,6 +2,7 @@
 const text = {
   'banner.local': 'Local fork of BSC testnet. Test funds only. The Flap contracts are the deployed ones; the encryption is a stand-in, so amounts are not really secret here.',
   'banner.testnet': 'BSC testnet. Test money only. The contracts are unaudited and not on mainnet.',
+  'footer.body': 'The sealed launch contracts have had no audit and run on BSC testnet only. The test money has no value, and no page here should ever ask you for real BNB.',
   'nav.launches': 'Launches', 'nav.try': 'Find the whale', 'nav.proof': 'Proof',
   'banner.try': 'This page is a simulation. The wallets and amounts are made up in your browser and nothing is sent.',
 

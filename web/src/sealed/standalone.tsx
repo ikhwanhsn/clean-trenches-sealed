@@ -35,7 +35,7 @@ function App() {
       <main className="wrap main"><SealedPages path={path} /></main>
       <footer className="appfoot">
         <div className="wrap">
-          <div className="warnplate" role="note"><WarnTriangle title={t('banner.tab')} /><div><h3>{t('footer.unaudited')}</h3><p>{t('footer.noAdmin')}</p></div></div>
+          <div className="warnplate" role="note"><WarnTriangle title={t('banner.tab')} /><div><h3>{t('footer.unaudited')}</h3><p>{s('footer.body')}</p></div></div>
           <div className="foot-row"><Link to="/sealed" className="logo" aria-label="Clean Trenches Sealed"><Lockup tone="on-dark" /></Link><p>{t('footer.independent')}</p></div>
           <div className="foot-base"><SealedNetSelect /></div>
         </div>

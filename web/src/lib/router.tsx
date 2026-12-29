@@ -52,7 +52,11 @@ export function Link({ to, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorEl
 }
 
 export function useTitle(title: string) {
+  const path = usePath();
   useEffect(() => {
     document.title = title ? `${title} · Clean Trenches` : 'Clean Trenches';
-  }, [title]);
+    // The same pages also answer on older addresses. This names the one that counts.
+    const main = document.querySelector<HTMLLinkElement>('link[rel=canonical]');
+    if (main) main.href = new URL(path, main.href).href;
+  }, [title, path]);
 }

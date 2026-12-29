@@ -719,3 +719,8 @@ input[type='file']::file-selector-button { background: var(--k); color: var(--y)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ── what is not open with real money says so in the menu ── */
+.nav-tag { display: inline-block; font: 900 11px/1 var(--sans); letter-spacing: 0.03em; border: 2px solid currentColor; border-radius: 4px; padding: 3px 4px 1px; margin-left: 5px; vertical-align: 2px; white-space: nowrap; }
+.legal h2 { margin-top: 28px; }
+.legal .placeholder { background: var(--y); padding: 2px 6px 0; font-weight: 800; }

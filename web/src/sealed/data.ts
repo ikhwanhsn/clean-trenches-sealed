@@ -130,7 +130,7 @@ export function useSealedNow(): number {
 /** How amounts of a quote asset are written. The contracts count BNB in gwei and dollars in millionths. */
 export interface Quote { symbol: string; decimals: number; address: Address; native: boolean }
 export const quoteOf = (address: Address): Quote =>
-  address === zeroAddress ? { symbol: 'BNB', decimals: 9, address, native: true } : { symbol: 'USD', decimals: 6, address, native: false };
+  address === zeroAddress ? { symbol: 'test BNB', decimals: 9, address, native: true } : { symbol: 'test USD', decimals: 6, address, native: false };
 export const SHARE_DECIMALS = 6;
 export const SHARES = 500_000_000n * 1_000_000n;
 /** The least a wallet can commit: 1% of the envelope. */

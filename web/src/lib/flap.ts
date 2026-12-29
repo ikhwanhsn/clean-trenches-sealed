@@ -64,7 +64,14 @@ export async function fetchMeta(cid: string): Promise<TokenMeta> {
   return { description: str(j.description), image: str(j.image) };
 }
 
-export const ipfsUrl = (cid?: string) => (cid ? (cid.startsWith('http') ? cid : IPFS_GATEWAY + cid) : undefined);
+/**
+ * A token picture is loaded from IPFS only. Its address is written by whoever made the token, and any other server would
+ * be told the network address of everyone who sees the token in a list.
+ */
+export function ipfsUrl(image?: string | null): string | undefined {
+  const path = image?.match(/^(?:https?:\/\/[^/]+\/ipfs\/|ipfs:\/\/)?([a-zA-Z0-9]{46,}(?:\/[\w.\-/]*)?)$/)?.[1];
+  return path && !path.includes('..') ? IPFS_GATEWAY + path : undefined;
+}
 
 export const flapTokenUrl = (token: string) => (MODE === 'testnet' ? `https://testnet.flap.sh/bnb/${token}` : `https://flap.sh/bnb/${token}`);
 

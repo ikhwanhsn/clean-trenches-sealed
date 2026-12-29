@@ -49,7 +49,7 @@ await shot(page, 'test-wallet-1-gas');
 await page.getByRole('button', { name: 'Get free gas' }).click();
 await page.getByRole('button', { name: 'Get 1,000 test USD' }).click({ timeout: T });
 await page.locator('#seal-amount').fill('640');
-await page.getByRole('button', { name: /^Seal 640 USD and put/ }).click();
+await page.getByRole('button', { name: /^Seal 640 test USD and put/ }).click();
 await page.getByText('Your envelope is in. The number inside is encrypted.').waitFor({ timeout: T });
 ok('a test wallet got gas and test USD and put in an envelope');
 
@@ -70,7 +70,7 @@ await page.getByRole('button', { name: 'Let them read it' }).click();
 await page.getByText('can read your number until').waitFor({ timeout: T });
 await shot(page, 'share-1-given');
 await reader.getByRole('button', { name: 'Read it', exact: true }).click({ timeout: T });
-await reader.locator('.sl-shared', { hasText: '640 USD' }).waitFor({ timeout: T });
+await reader.locator('.sl-shared', { hasText: '640 test USD' }).waitFor({ timeout: T });
 await shot(reader, 'share-2-read');
 ok('the address that got access read the number');
 await reader.locator('select.acct-select').selectOption('5');

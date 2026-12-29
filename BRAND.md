@@ -70,7 +70,7 @@ Scale: 14 (small print), 16, 18 (text), 22, 28, then headlines from 40 up to abo
 
 - **Plate**: white, 4 px Asphalt border, 10 px radius, a black title bar with yellow capitals. Holds data.
 - **Sign**: a coloured plate with a white (or black) keyline 3 px inside its edge, like a road sign. Blue for steps, white with a red ring for prohibitions, green for refunds, yellow for fees and warnings.
-- **The warning sign** for "unaudited, not on mainnet" is a yellow triangle with a black exclamation mark beside black-on-yellow text. It appears at the top of every page and in the footer. It is a safety notice about real money, written as one, never as an "under construction" banner.
+- **The warning sign** for "no outside audit, not on mainnet" is a yellow triangle with a black exclamation mark beside black-on-yellow text. It appears at the top of every page and in the footer. It is a safety notice about real money, written as one, never as an "under construction" banner.
 - **Pictograms** are drawn on a 120-unit circle with flat fills. People are the standing figure in `Pictogram.tsx` / the `#p` symbol. No emoji, no icon font.
 - **The trench gauge** is the product's own chart: a trench in cross-section, deposits as blocks along its floor (width is size), a figure on each block, one dashed level line across the tops. Minimum and maximum are marks on the scale below. When a launch succeeds the T bar closes the trench; when it fails the green exit sign takes its place.
 - Hazard stripes are not used as decoration.
@@ -85,5 +85,5 @@ Say what happens, in the order it happens, with the number. Write the way a site
 | Everyone in the trench pays the same price. | The crowd is the bundler. |
 | If the minimum isn't reached, everybody gets their BNB back. | Revolutionizing fair launches |
 | 1% of the pool, only if the launch succeeds. | The safest launchpad in crypto |
-| Caution: the contracts are unaudited and not on mainnet. | Coming soon! |
+| Caution: no outside auditor has reviewed the contracts, and they are not on mainnet. | Coming soon! |
 | 49 wallets took 65.55% of the supply in 1.35 seconds. | Bundlers are ruining the trenches |

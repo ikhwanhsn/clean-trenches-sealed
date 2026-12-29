@@ -6,11 +6,19 @@ export type Mode = 'mainnet' | 'fork' | 'testnet';
 /** The local fork needs an anvil node behind /rpc, so a public build does not offer it unless asked to. */
 export const FORK_ENABLED = import.meta.env.DEV || import.meta.env.VITE_ENABLE_FORK === 'true';
 
+export const TESTNET_FAIRLAUNCH = (import.meta.env.VITE_FAIRLAUNCH_TESTNET || '') as Address | '';
+
+/** Without our contract on the testnet there is nothing to do there, and the market pages would only stop working. */
+export const TESTNET_ENABLED = !!TESTNET_FAIRLAUNCH || import.meta.env.DEV;
+
+/** Where people write to us: an email address or a link. Empty until the owner has one, and the pages say so. */
+export const CONTACT: string = String(import.meta.env.VITE_CONTACT ?? '').trim();
+
 const MODE_KEY = 'ct.mode';
 
 export function getMode(): Mode {
   const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(MODE_KEY) : null;
-  const known = (m: unknown): m is Mode => m === 'mainnet' || m === 'testnet' || (m === 'fork' && FORK_ENABLED);
+  const known = (m: unknown): m is Mode => m === 'mainnet' || (m === 'testnet' && TESTNET_ENABLED) || (m === 'fork' && FORK_ENABLED);
   if (known(stored)) return stored;
   return known(import.meta.env.VITE_DEFAULT_MODE) ? import.meta.env.VITE_DEFAULT_MODE : 'mainnet';
 }
@@ -42,8 +50,6 @@ export const mainnetRpcs: string[] = String(import.meta.env.VITE_BSC_RPC || 'htt
 export const CHAIN: Chain = MODE === 'fork' ? bscFork : MODE === 'mainnet' ? bsc : bscTestnet;
 
 export const explorerUrl = MODE === 'testnet' ? 'https://testnet.bscscan.com' : 'https://bscscan.com';
-
-export const TESTNET_FAIRLAUNCH = (import.meta.env.VITE_FAIRLAUNCH_TESTNET || '') as Address | '';
 
 /** Placeholder metadata CID used by the fork demo (same as contracts/script/Seed.s.sol). */
 export const DEMO_META_CID = 'bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku';

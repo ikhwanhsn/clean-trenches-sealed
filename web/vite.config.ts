@@ -64,6 +64,9 @@ function gasPlugin(env: GasEnv, fork: string): Plugin {
   return { name: 'sealed-gas', configureServer: (server) => void server.middlewares.use((q, r, n) => void handler(q, r, n)), configurePreviewServer: (server) => void server.middlewares.use((q, r, n) => void handler(q, r, n)) };
 }
 
+/** Share previews need the whole address of the picture. */
+const sitePlugin = (site: string): Plugin => ({ name: 'site-address', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE%', site.replace(/\/+$/, '')) } });
+
 /** --mode sealed builds only the sealed pages, as a site of their own. */
 function standalonePlugin(): Plugin {
   const about = 'Fair token launches where nobody can see how much anyone put in. Encrypted with Zama, launched on Flap, on BSC testnet. Unaudited.';
@@ -74,6 +77,7 @@ function standalonePlugin(): Plugin {
       handler: (html) => html
         .replace('/src/main.tsx', '/src/sealed/standalone.tsx')
         .replace(/<title>.*<\/title>/, '<title>Clean Trenches Sealed</title>')
+        .replace('/og.png', '/og-sealed.png')
         .replace(/("og:title" content=")[^"]*/, '$1Clean Trenches Sealed')
         .replace(/((?:name="description"|"og:description") content=")[^"]*/g, `$1${about}`),
     },
@@ -98,7 +102,7 @@ export default defineConfig(({ mode }) => {
   };
   const allowedHosts = (env.ALLOWED_HOSTS || 'localhost').split(',');
   return {
-    plugins: [react(), ...(mode === 'sealed' ? [standalonePlugin()] : []), isolateSealed(mode === 'sealed'), gasPlugin(env, env.SEALED_RPC_URL || 'http://127.0.0.1:8546'), deploymentPlugin(deploymentFile), deploymentPlugin(resolve(__dirname, '../sealed/deployments/local.json'), '/sealed-deployment.json')],
+    plugins: [react(), sitePlugin(env.VITE_SITE_URL || (mode === 'sealed' ? 'https://sealed.cleantrenches.tech' : 'https://app.cleantrenches.tech')), ...(mode === 'sealed' ? [standalonePlugin()] : []), isolateSealed(mode === 'sealed'), gasPlugin(env, env.SEALED_RPC_URL || 'http://127.0.0.1:8546'), deploymentPlugin(deploymentFile), deploymentPlugin(resolve(__dirname, '../sealed/deployments/local.json'), '/sealed-deployment.json')],
     server: { host: '0.0.0.0', port: 5173, strictPort: true, proxy, allowedHosts },
     preview: { host: '0.0.0.0', port: 5173, strictPort: true, proxy, allowedHosts },
     worker: { format: 'es' },
