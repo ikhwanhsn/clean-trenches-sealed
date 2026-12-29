@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAccount, useReadContracts } from 'wagmi';
 import { decodeEventLog, encodeAbiParameters, formatEther, isAddress, parseAbi, zeroAddress, type Address, type Hex } from 'viem';
 import { Link, navigate, useTitle } from '../lib/router';
-import { Field, Plate, TokenAvatar } from '../components/ui';
+import { Field, Panel, TokenAvatar } from '../components/ui';
 import { t } from '../i18n/i18n';
 import { toNumber, toUnits, unclear } from '../lib/amount';
 import { Icon } from '../components/Icon';
@@ -54,7 +54,9 @@ export function SealedCreate({ factory }: { factory: Address }) {
   const q = quoteOf(f.bnb ? zeroAddress : TEST_USD);
   const price = f.bnb ? bnbPrice : 1;
   // Flap checks the pool after our fee, so round the smallest minimum up a little.
-  const floor = price > 0 ? Math.ceil((FLOOR_USD / price / (1 - info.feeBps / 10_000)) * 1.002 * (f.bnb ? 1000 : 1)) / (f.bnb ? 1000 : 1) : 0;
+  const floorAt = (price: number, steps: number) => (price > 0 ? Math.ceil((FLOOR_USD / price / (1 - info.feeBps / 10_000)) * 1.002 * steps) / steps : 0);
+  const floor = floorAt(price, f.bnb ? 1000 : 1);
+  const bnbMin = Math.max(3, Math.ceil(floorAt(bnbPrice, 1000)));
   const v = (x: bigint | null) => (x === null ? '?' : `${fmtUnits(x, q)} ${q.symbol}`);
 
   const gateOk = isAddress(f.gateToken.trim());
@@ -175,8 +177,8 @@ export function SealedCreate({ factory }: { factory: Address }) {
               <li key={k}><button type="button" className={`step ${i === step ? 'now' : i < step ? 'done' : 'todo'}`} aria-current={i === step ? 'step' : undefined} disabled={i > step && !errors.slice(0, i).every((e) => Object.keys(e).length === 0)} onClick={() => { setTouched(false); setStep(i); }}><i>{i + 1}</i><b>{s(k)}</b>{sub}</button></li>
             ))}
           </ol>
-          <Plate title={`${step + 1}. ${s(steps[step]![0])}`} aside={<span>{s('c.stepOf', { n: step + 1 })}</span>}>
-            <div className="plate-body">
+          <Panel title={`${step + 1}. ${s(steps[step]![0])}`} aside={<span>{s('c.stepOf', { n: step + 1 })}</span>}>
+            <div className="panel-body">
               {step === 0 && (
                 <div className="form-grid">
                   {text('name', 'c.name', undefined, { maxLength: 64, placeholder: 'Sealed Cat' })}
@@ -208,7 +210,7 @@ export function SealedCreate({ factory }: { factory: Address }) {
                     <span className="field-label">{s('c.quote')}</span>
                     <div className="choice-row">
                       {[false, true].map((b) => (
-                        <button key={String(b)} type="button" className={`choice-card ${f.bnb === b ? 'active' : ''}`} aria-pressed={f.bnb === b} onClick={() => setF((p) => ({ ...p, bnb: b, creatorDep: '0', ...(b ? { envelope: '1', min: String(Math.max(3, Math.ceil(floor))), max: '10' } : { envelope: '1000', min: '1600', max: '10000' }) }))}>
+                        <button key={String(b)} type="button" className={`choice-card ${f.bnb === b ? 'active' : ''}`} aria-pressed={f.bnb === b} onClick={() => setF((p) => ({ ...p, bnb: b, creatorDep: '0', ...(b ? { envelope: '1', min: String(bnbMin), max: String(Math.max(10, bnbMin)) } : { envelope: '1000', min: '1600', max: '10000' }) }))}>
                           <i>{b ? 'BNB' : '$'}</i><b>{s(b ? 'c.bnb' : 'c.usd')}</b><span>{b ? s('c.bnbHint', { v: bnbPrice ? (FLOOR_USD / bnbPrice).toFixed(1) : '…' }) : s('c.usdHint')}</span>
                         </button>
                       ))}
@@ -249,7 +251,7 @@ export function SealedCreate({ factory }: { factory: Address }) {
                     <dt>{s('k.split')}</dt><dd>{([[f.toCreator, 'k.creator'], [f.toBurn, 'k.burn'], [f.toLp, 'k.lp']] as [string, SKey][]).filter(([x]) => n(x) > 0).map(([x, k]) => s(k, { p: x })).join(', ')}</dd>
                     <dt>{s('k.creatorDep')}</dt><dd>{dep && dep > 0n ? `${v(dep)}, ${s('c.day.unit', { n: f.lock })}` : s('k.none')}</dd>
                     {f.gateToken.trim() && <><dt>{s('r.gate')}</dt><dd>{f.gateMin} {(gate.data?.[1].result as string | undefined) ?? f.gateToken}</dd></>}
-                    <dt className="total">{s('c.pay')}</dt><dd className="total"><span className="sten">{formatEther(saltFee + (f.bnb ? depWei : 0n))}</span> BNB</dd>
+                    <dt className="total">{s('c.pay')}</dt><dd className="total"><span className="num">{formatEther(saltFee + (f.bnb ? depWei : 0n))}</span> {s('net.gas')}</dd>
                   </dl>
                   <p className="small">{s('c.payHint', { extra: dep && dep > 0n ? s('c.payExtra') : '' })} {s('c.fee', { p: info.feeBps / 100 })}</p>
                   {!me && <p className="field-error">{s('a.connect')}</p>}
@@ -262,18 +264,18 @@ export function SealedCreate({ factory }: { factory: Address }) {
                 {step < 3 && <button type="button" className="btn btn-primary" onClick={() => { setTouched(!valid(step)); if (valid(step)) setStep(step + 1); }}>{s('c.next')} <Icon name="arrowRight" /></button>}
               </div>
             </div>
-          </Plate>
+          </Panel>
         </div>
         <aside className="create-aside">
-          <Plate title={s('c.preview')}>
+          <Panel title={s('c.preview')}>
             <div className="preview-token">
               {preview ? <img src={preview} className="avatar" width={48} height={48} alt="" /> : <TokenAvatar symbol={f.symbol || '?'} size={48} />}
               <div className="cell-token-text"><div className="cell-token-name">{f.name || s('c.name')}</div><div className="cell-token-sub">${f.symbol || s('c.symbol')}</div></div>
             </div>
-            {env && min && max && max >= min && <SealedGauge compact wallets={0} me={-1} phase="upcoming" unit={q.symbol} envelope={num(env, q)} lo={0} hi={0} min={num(min, q)} max={num(max, q)} total={0} used={0} />}
+            {env && min && max && max >= min && <SealedGauge compact need={Number.isInteger(n(f.wallets)) ? n(f.wallets) : 3} wallets={0} me={-1} phase="upcoming" unit={q.symbol} envelope={num(env, q)} lo={0} hi={0} min={num(min, q)} max={num(max, q)} total={0} used={0} />}
             <dl className="kv"><dt>{s('r.env')}</dt><dd>{v(env)}</dd><dt>{s('c.window')}</dt><dd>{time(f.duration)}</dd></dl>
             {env && min && need > 0 && <p className="explain">{s('c.reach', { n: need })}</p>}
-          </Plate>
+          </Panel>
         </aside>
       </div>
     </div>

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAccount, usePublicClient, useReadContract, useReadContracts } from 'wagmi';
 import { getAddress, isAddress, parseAbi, parseAbiItem, type Address, type Hex, type PublicClient } from 'viem';
 import { t } from '../i18n/i18n';
-import { CopyButton, Plate } from '../components/ui';
+import { CopyButton, Panel } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { fmtDate, short } from '../lib/format';
 import { sealedLauncherAbi } from './abi';
@@ -114,13 +114,13 @@ function Shared({ l, q, now, me, holder }: { l: Sealed; q: Quote; now: number; m
   const until = useReadContract({ address: ZAMA_ACL, abi: acl, functionName: 'getUserDecryptionDelegationExpirationDate', args: [holder, me ?? holder, l.address], query: { enabled: !!me, refetchInterval: 5_000 } });
   const ok = !!me && Number(until.data ?? 0n) > now;
   return (
-    <Plate title={s('sw.title')}>
-      <div className="plate-body sl-check">
+    <Panel title={s('sw.title')}>
+      <div className="panel-body sl-check">
         <p>{!me ? s('sw.connect', { who: short(holder) }) : ok ? s('sw.body', { who: short(holder) }) : s('sw.none', { who: short(holder), me: short(me) })}</p>
-        {value !== undefined && <b className="sten sl-shared">{fmtUnits(value, q)} {q.symbol}</b>}
+        {value !== undefined && <b className="num sl-shared">{fmtUnits(value, q)} {q.symbol}</b>}
         {ok && value === undefined && <button className="btn btn-accent" disabled={flow.busy || !handle.data} onClick={() => void flow.run(async (r) => { r.step('s.read'); setValue(await readShared(me, holder, handle.data as Hex, l.address)); })}><Icon name="lock" /> {s('sw.read')}</button>}
         {flow.state.status !== 'done' && <FlowStatus state={flow.state} />}
       </div>
-    </Plate>
+    </Panel>
   );
 }

@@ -15,7 +15,7 @@ export function TestWalletStart() {
   return (
     <>
       <button className="btn btn-lg btn-block btn-accent" disabled={flow.busy} onClick={() => void flow.run(async () => { await connectAsync({ connector }); })}>{s('tw.start')}</button>
-      <p className="hint">{s('tw.startHint')}</p>
+      <p className="hint sl-testnote">{s('tw.startHint')}</p>
       <FlowStatus state={flow.state} />
     </>
   );

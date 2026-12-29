@@ -10,7 +10,7 @@ const text = {
   'wh.sim': 'Simulation, no wallet needed', 'wh.simBody': 'These five wallets are made up. The other pages use the real contracts.',
   'wh.switch': 'Kind of launch', 'wh.public': 'Public launch', 'wh.sealed': 'Sealed launch',
   'wh.hPublic': 'What everyone sees', 'wh.hSealed': 'What everyone sees', 'wh.total': 'total {v} USD', 'wh.totalShut': 'total sealed',
-  'wh.whale': 'Whale', 'wh.yours': 'Your pick', 'wh.pick': 'Pick wallet {w}', 'wh.saw': 'Wallet {w} put in {v} USD', 'wh.sawShut': 'Wallet {w} put in one envelope. The amount inside is sealed.',
+  'wh.whale': 'Whale', 'wh.yours': 'Your pick', 'wh.level': 'one price', 'wh.cap': 'envelope 1,000 USD', 'wh.pick': 'Pick wallet {w}', 'wh.saw': 'Wallet {w} put in {v} USD', 'wh.sawShut': 'Wallet {w} put in one envelope. The amount inside is sealed.',
   'wh.public.h': 'One look is enough', 'wh.public.b': 'Every deposit is public. A bot copies the biggest wallet, or waits until the last second and jumps in when it knows the pool.', 'wh.public.go': 'Seal the deposits',
   'wh.sealed.h': 'Now find the whale', 'wh.sealed.b': 'New launch, new amounts. Everyone hands over the same 1,000 USD envelope, and only its owner knows how much of it counts. Pick a wallet.',
   'wh.guessed.h': 'Was it {w}?', 'wh.guessed.b': 'The window is over. The total is opened, {v} USD, and the token launches at one price. Who put in what stays sealed. In a real launch this is where it ends: nobody can tell you if {w} was the whale.', 'wh.guessed.go': 'Open the envelopes', 'wh.onlyHere': 'Possible only here, because these wallets are made up.',
@@ -41,7 +41,7 @@ const text = {
   'sh.title': 'Show my number to someone', 'sh.body': 'One address can then read how much you committed in this launch, until the date you set. It cannot move anything.', 'sh.who': 'Address that may read it', 'sh.long': 'For how long', 'sh.give': 'Let them read it', 'sh.public': 'Everyone can see that you gave access and to whom, but not the number.',
   'sh.active': '{who} can read your number until {d}.', 'sh.link': 'Send this link to anyone listed:', 'sh.looking': 'Looking up who can read it…', 'sh.unknown': 'Could not look up who can read your number, so this list may be incomplete.', 'sh.revoke': 'Take it back', 'sh.revokeHint': 'After that they cannot ask for the number again. What they already read, they know.',
   'sw.title': 'Shown to you', 'sw.connect': '{who} sent you this link to show you a number. Connect the wallet they gave access to.', 'sw.body': '{who} lets you read how much they committed.', 'sw.none': '{who} has not given {me} access, or it has ended.', 'sw.read': 'Read it',
-  'net.local': 'Local fork', 'net.testnet': 'BSC testnet',
+  'net.local': 'Local fork', 'net.testnet': 'BSC testnet', 'net.money': 'test money only', 'net.brand': 'Sealed', 'net.gas': 'test BNB',
   'wallet.demo': 'Demo {n}', 'wallet.useDemo': 'Use demo wallet', 'wallet.treasury': 'treasury',
   'tools.title': 'Fork tools', 'tools.move': 'Move chain time forward', 'tools.moved': 'Chain time moved forward {d}.',
 
@@ -63,15 +63,15 @@ const text = {
 
   'l.back': 'Sealed launches', 'l.notFound': 'This is not a sealed launch', 'l.notFoundBody': 'The address was not created by our factory. Do not send it anything.',
   'l.opensIn': 'Opens in', 'l.closesIn': 'Closes in', 'l.closed': 'Window closed', 'l.window': 'Window {d}', 'l.tax': 'Tax {b}% / {s}%', 'l.sealed': 'Sealed launch',
-  'l.pool': 'The pool', 'l.envelopes': '{n} envelopes', 'l.envelope1': '1 envelope',
+  'l.pool': 'The pool', 'l.envelopes': '{n} envelopes', 'l.envelope1': '1 envelope', 'l.fTotal': 'Total', 'l.fWallets': 'Wallets', 'l.fEach': 'Each puts in', 'l.fPrice': 'Price for everyone', 'l.fPriceV': 'per 1 million {sym}', 'l.fPriceWait': 'Set when the total is opened', 'l.fPriceNone': 'No launch, no price',
   'l.hidden': 'Sealed', 'l.hiddenOf': 'The total is opened\nafter the window', 'l.inTotal': '{q} in total', 'l.fromWallets': 'from {n} wallets',
   'l.missedBig': 'Closed', 'l.missedOf': 'The total was\nnever opened', 'l.lateOf': 'The launch ran\nout of time',
   'note.open': 'Launches if the total is {min} or more and at least {n} wallets take part.', 'note.few': '{n} more wallets needed before this can launch.', 'note.few1': '1 more wallet needed before this can launch.',
   'note.ended': 'The window is over. Anyone can open the total and launch.', 'note.decrypting': 'Waiting for the decrypted total and its proof.',
   'note.launched': 'Everyone paid {price} {q} for 1 million {sym}.', 'note.refunding': 'No launch. Every wallet takes its whole envelope back.', 'note.over': '{pct}% of every commitment was used. The rest is change.',
 
-  'g.you': 'You', 'g.somewhere': 'The total is somewhere in here', 'g.somewhereS': 'Total: in here', 'g.same': 'Same envelope, same price', 'g.wallets': '{n} wallets', 'g.empty': 'No envelopes yet', 'g.emptyOpen': 'Put in the first envelope',
-  'g.min': 'min', 'g.max': 'max', 'g.total': '{v} in total', 'g.change': '{v} handed back', 'g.still': 'Who put in what stays sealed', 'g.stillS': 'Shares stay sealed', 'g.back': 'Whole envelopes go back', 'g.backS': 'All go back', 'g.closedL': 'Trench closed', 'g.closedR': 'One price for everyone',
+  'g.you': 'You', 'g.somewhere': 'The total is somewhere in here', 'g.rangeV': '{lo} to {hi}', 'g.same': 'Same envelope, same price', 'g.wallets': '{n} wallets', 'g.more': '+{n} more', 'g.empty': 'No envelopes yet', 'g.emptyOpen': 'Put in the first envelope',
+  'g.min': 'min', 'g.max': 'max', 'g.total': '{v} in total', 'g.used': '{v} into the launch', 'g.change': '{v} handed back', 'g.still': 'Who put in what stays sealed', 'g.back': 'Whole envelopes go back', 'g.level': 'One price for everyone', 'g.reached': 'minimum reached',
   'g.aria': '{n} wallets each put in an envelope of {e}. The total is between {lo} and {hi} and is still sealed. Minimum {min}, maximum {max}.',
   'g.ariaDone': 'Total {total} from {n} wallets. The amount of each wallet stays sealed.', 'g.ariaBack': '{n} envelopes of {e} go back to their owners.',
 
@@ -83,7 +83,7 @@ const text = {
   'a.range': 'Between {min} and {max}. What you do not commit comes back to you after the launch.', 'a.max': 'All',
   'a.seal': 'Seal {v} and put the envelope in', 'a.reseal': 'Seal {v} instead', 'a.sealEmpty': 'Enter an amount',
   'a.sealed': 'Your envelope is in. The number inside is encrypted.', 'a.mint': 'Get {v} test USD', 'a.mintHint': 'Your wallet holds {have} test USD and the envelope needs {v}. Test USD is free.',
-  'a.noBnb': 'Your wallet holds {have} BNB. The envelope needs {v} plus gas.',
+  'a.noBnb': 'Your wallet holds {have} test BNB. The envelope needs {v} plus gas.',
   'a.creator': 'The creator cannot put in an envelope. A creator deposit is set at the start and is public.', 'a.notYet': 'Envelopes can go in once the window opens.', 'a.connect': 'Connect a wallet to take part.',
   'a.gate': 'You need {v} {sym} to take part. You hold {have}.',
   'a.openTitle': 'Open the total and launch', 'a.openBody': 'Anyone can press this. The contract compares the encrypted total with the minimum, Zama decrypts the result, and the same button launches the token with that proof.',
@@ -97,7 +97,7 @@ const text = {
   'a.creatorClaim': 'Take the creator tokens', 'a.creatorLocked': 'Creator tokens are locked until {d}.',
   'a.wayOut': 'The way out', 'a.wayOutBody': 'No launch by {d} means your whole envelope back. No key holder, creator or team can stop that.',
 
-  's.encrypt': 'Encrypting in your browser, up to 20 seconds', 's.permit': 'Sign to let the launch take the envelope', 's.send': 'Confirm in your wallet', 's.wait': 'Waiting for the block', 's.close': 'Comparing the encrypted total with the minimum', 's.decrypt': 'Zama is decrypting the total', 's.decryptOut': 'Zama is decrypting the amount', 's.launch': 'Launching on Flap', 's.read': 'Sign to prove it is yours', 's.done': 'Done', 's.view': 'View transaction', 's.payout': 'Paying out',
+  's.encrypt': 'Encrypting in your browser, up to 20 seconds', 's.permit': 'Sign to let the launch take the envelope', 's.send': 'Confirm in your wallet', 's.wait': 'Waiting for the block', 's.close': 'Comparing the encrypted total with the minimum', 's.decrypt': 'Zama is decrypting the total', 's.decryptOut': 'Zama is decrypting the amount', 's.launch': 'Launching on Flap', 's.read': 'Sign to prove it is yours', 's.done': 'Done', 's.view': 'View transaction', 's.payout': 'Paying out', 's.elapsed': '{n} s',
 
   'p.title': 'Who can see what', 'p.public': 'Everyone can see', 'p.sealed': 'Stays sealed',
   'p.wallets': 'Which wallets take part, and when', 'p.each': 'Each wallet put in {v}', 'p.range': 'The total is between {lo} and {hi}', 'p.total': 'The total: {v}', 'p.price': 'One price for everyone', 'p.nototal': 'That it did not launch', 'p.late': 'The total, if anyone asks Zama for it: the launch opened it but was not finished in time', 'p.under': 'The total was under {v}',
@@ -106,7 +106,7 @@ const text = {
 
   'v.title': 'Check the result yourself', 'v.body': 'Your browser asks Zama for the opened total again, has the verifier contract check the signatures, and compares it with what the launch used.', 'v.run': 'Check it', 'v.running': 'Checking', 'v.sig': 'Zama’s signatures are valid for this number', 'v.sum': 'The launch used that number: {v}', 'v.poolNow': 'The launch put {v} into the pool', 'v.burn': 'Nobody holds the pool’s liquidity: {pct}% is burned', 'v.zero': 'The minimum was missed. Zama opened a zero, not the total.', 'v.fail': 'does not match',
 
-  'w.title': 'Wallets in the trench', 'w.sub': 'in the order they came', 'w.wallet': 'Wallet', 'w.env': 'Envelope', 'w.in': 'Committed', 'w.paid': 'Paid', 'w.back': 'Refunded', 'w.you': 'You', 'w.creator': 'Creator', 'w.public': 'public', 'w.no': 'Not yet', 'w.first': 'First {a} of {n} wallets', 'w.all': 'Show all {n}',
+  'w.title': 'Wallets in this launch', 'w.sub': 'in the order they came', 'w.wallet': 'Wallet', 'w.env': 'Envelope', 'w.in': 'Committed', 'w.paid': 'Paid', 'w.back': 'Refunded', 'w.you': 'You', 'w.creator': 'Creator', 'w.public': 'public', 'w.no': 'Not yet', 'w.first': 'First {a} of {n} wallets', 'w.all': 'Show all {n}',
 
   'k.title': 'Token and tax', 'k.tax': 'Trading tax', 'k.taxV': '{b}% buy, {s}% sell, for {d}', 'k.split': 'Tax goes to', 'k.creator': '{p}% creator', 'k.burn': '{p}% buy and burn', 'k.lp': '{p}% liquidity', 'k.supply': 'Supply', 'k.supplyV': '1 billion. Half goes to the wallets, half opens the pool.', 'k.creatorDep': 'Creator deposit', 'k.creatorDepV': '{v}, public, locked until {d}', 'k.none': 'None', 'k.by': 'Creator', 'k.contract': 'Launch contract',
   'r.title': 'Rules', 'r.env': 'Envelope', 'r.min': 'Minimum total', 'r.max': 'Maximum total', 'r.wallets': 'Fewest wallets', 'r.fee': 'Fee', 'r.feeV': '{p}% of the pool, only if it launches', 'r.gate': 'To take part, hold', 'r.admin': 'Admin keys', 'r.adminV': 'None. The contract cannot be changed or paused.',
@@ -115,7 +115,7 @@ const text = {
   'c.title': 'Create a sealed launch', 'c.lead': 'You set the envelope, the minimum and the window. After that nobody can change anything, including you.',
   'c.s1': 'Token', 'c.s2': 'Envelope', 'c.s3': 'Tax', 'c.s4': 'Check', 'c.stepOf': 'Step {n} of 4',
   'c.name': 'Token name', 'c.symbol': 'Symbol', 'c.desc': 'Description', 'c.web': 'Website', 'c.x': 'X link', 'c.tg': 'Telegram', 'c.image': 'Image', 'c.imageHint': 'PNG, JPG, GIF or WebP, up to 5 MB.', 'c.upload': 'Upload to IPFS', 'c.uploading': 'Uploading', 'c.uploaded': 'Uploaded', 'c.demoMeta': 'Use placeholder metadata', 'c.demoMetaHint': 'For test launches: skips the upload.',
-  'c.quote': 'Raise in', 'c.usd': 'Test USD', 'c.usdHint': 'Free to mint on BSC testnet.', 'c.bnb': 'BNB', 'c.bnbHint': 'Needs a pool of about {v} BNB at Flap’s price.',
+  'c.quote': 'Raise in', 'c.usd': 'Test USD', 'c.usdHint': 'Free to mint on BSC testnet.', 'c.bnb': 'Test BNB', 'c.bnbHint': 'Needs a pool of about {v} test BNB at Flap’s price.',
   'c.env': 'Envelope per wallet', 'c.envHint': 'Every wallet puts in exactly this. It is also the most a wallet can commit.', 'c.min': 'Minimum total', 'c.minHint': 'Below this nothing launches. Flap needs at least {v}.', 'c.max': 'Maximum total', 'c.maxHint': 'If more is committed, everyone gets the same share back.', 'c.wallets': 'Fewest wallets', 'c.walletsHint': '3 or more. With few wallets the total says more about each one.',
   'c.window': 'Window', 'c.delay': 'Opens after', 'c.delay0': 'Right away', 'c.min.unit': '{n} minutes', 'c.hour.unit': '{n} hours', 'c.hour1': '1 hour', 'c.day.unit': '{n} days', 'c.day1': '1 day',
   'c.creatorDep': 'Your own deposit', 'c.creatorDepHint': 'Public, at the same price, locked. Leave 0 for none.', 'c.lock': 'Lock, days', 'c.gate': 'Token to hold to take part', 'c.gateMin': 'Amount to hold', 'c.gateBad': 'No token at this address on this network.', 'c.optional': 'optional',

@@ -3,7 +3,6 @@ import { useAccount, useBalance, useReadContract, useReadContracts, useSignTyped
 import { readContract } from 'wagmi/actions';
 import { formatUnits, parseAbi, parseSignature, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
 import { Icon } from '../components/Icon';
-import { ExitSign, Picto } from '../components/Pictogram';
 import { fromUnits, toUnits } from '../lib/amount';
 import { Unclear } from '../components/ui';
 import { fmtBnb, fmtDate, fmtTokens } from '../lib/format';
@@ -37,12 +36,12 @@ export function ActionPanel(p: Props) {
   const creator = !!me && me.toLowerCase() === l.creator.toLowerCase();
   const back = phase === 'refunding';
   return (
-    <section className={`plate dep action-panel ${back ? 'is-exit' : ''}`}>
+    <section className={`panel dep action-panel ${back ? 'is-exit' : ''}`}>
       {me && !creator && mine.ready && (
         <div className="mine">
-          <div><small>{s('a.put')}</small><b className={mine.has ? '' : 'long'}>{mine.has ? <>{fmtUnits(l.config.envelope, q)}<span>{q.symbol}</span></> : s(phase === 'open' || phase === 'upcoming' ? 'a.nothing' : 'a.none')}</b></div>
+          <div><small><Icon name="eye" /> {s('a.put')}</small><b className={mine.has ? '' : 'long'}>{mine.has ? <>{fmtUnits(l.config.envelope, q)}<span>{q.symbol}</span></> : s(phase === 'open' || phase === 'upcoming' ? 'a.nothing' : 'a.none')}</b></div>
           <div>
-            <small>{s('a.inside')}</small>
+            <small><Icon name="lock" /> {s('a.inside')}</small>
             {!mine.has ? <b className="long">{s(phase === 'open' || phase === 'upcoming' ? 'a.nothing' : 'a.none')}</b> : value !== undefined ? <b>{fmtUnits(value, q)}<span>{q.symbol}</span></b> : (
               <button className="btn btn-xs" disabled={read.busy} title={s('a.readHint')} onClick={() => void read.run(async (r) => { r.step('s.read'); known.set(mine.handle, (await readPrivate(me, [{ handle: mine.handle, contract: l.address }]))[mine.handle]!); refresh(); })}>
                 {read.busy ? <span className="spinner" /> : <Icon name="lock" />} {s('a.read')}
@@ -91,7 +90,7 @@ function SealForm({ l, q, me, has, value }: Props & { me: Address; has: boolean;
   const gateBal = gate.data?.[0].result as bigint | undefined;
   if (!has && gateBal !== undefined && gateBal < c.gateMinBalance) {
     const dec = Number(gate.data?.[2].result ?? 18);
-    return <div className="action"><div className="gate-sign sl-gate"><Picto name="lock" /><p>{s('a.gate', { v: Number(formatUnits(c.gateMinBalance, dec)).toLocaleString('en-US'), sym: String(gate.data?.[1].result ?? ''), have: Number(formatUnits(gateBal, dec)).toLocaleString('en-US') })}</p></div></div>;
+    return <div className="action"><div className="gate-note sl-gate"><Icon name="lock" /><p>{s('a.gate', { v: Number(formatUnits(c.gateMinBalance, dec)).toLocaleString('en-US'), sym: String(gate.data?.[1].result ?? ''), have: Number(formatUnits(gateBal, dec)).toLocaleString('en-US') })}</p></div></div>;
   }
   if (!has && !q.native && usd.data !== undefined && usd.data < wanted)
     return (
@@ -137,8 +136,8 @@ function SealForm({ l, q, me, has, value }: Props & { me: Address; has: boolean;
       <div className="quick">{[25, 50, 75].map((n) => <button type="button" key={n} onClick={() => put(n)}>{n}%</button>)}<button type="button" onClick={() => put(100)}>{s('a.max')}</button></div>
       <p className="hint">{s('a.range', { min: v(least), max: v(c.envelope) })}</p>
       <ul className="sl-lines">
-        {has ? <li><Icon name="check" /> {s('a.changeLine')}</li> : <li><Icon name="check" /> {s('a.publicLine', { v: v(c.envelope) })}</li>}
-        {ok && <li className="shut"><Icon name="lock" /> {s('a.secretLine', { v: v(amount!) })}</li>}
+        {has ? <li><Icon name="eye" /> <span>{s('a.changeLine')}</span></li> : <li><Icon name="eye" /> <span>{s('a.publicLine', { v: v(c.envelope) })}</span></li>}
+        {ok && <li className="shut"><Icon name="lock" /> <span>{s('a.secretLine', { v: v(amount!) })}</span></li>}
       </ul>
       <button className="btn btn-accent btn-lg btn-block" disabled={!ok || flow.busy}>{ok ? s(has ? 'a.reseal' : 'a.seal', { v: v(amount!) }) : s('a.sealEmpty')}</button>
       <FlowStatus state={flow.state} done={s('a.sealed')} />
@@ -242,8 +241,8 @@ function Holdings({ l, q, me }: Props & { me: Address }) {
       <div className="action">
         <h3>{s('a.holdTitle')}</h3>
         <dl className="sl-hold">
-          <div><dt>{s('a.tokens', { sym: l.config.symbol })}</dt><dd>{shares === undefined ? <span className="sl-bar"><Icon name="lock" /></span> : <b className="sten">{fmtTokens(shares, SHARE_DECIMALS)}</b>}</dd></div>
-          <div><dt>{s('a.cash')}</dt><dd>{cash === undefined ? <span className="sl-bar"><Icon name="lock" /></span> : <b className="sten">{fmtUnits(cash, q)} <small>{q.symbol}</small></b>}</dd></div>
+          <div><dt>{s('a.tokens', { sym: l.config.symbol })}</dt><dd>{shares === undefined ? <span className="sl-bar"><Icon name="lock" /></span> : <b className="num">{fmtTokens(shares, SHARE_DECIMALS)}</b>}</dd></div>
+          <div><dt>{s('a.cash')}</dt><dd>{cash === undefined ? <span className="sl-bar"><Icon name="lock" /></span> : <b className="num">{fmtUnits(cash, q)} <small>{q.symbol}</small></b>}</dd></div>
         </dl>
         {!readable && <button className="btn btn-lg btn-block btn-accent" disabled={read.busy || !hShares} onClick={() => void reveal()}>{s('a.readBoth')}</button>}
         {!readable && <p className="hint">{s('a.readHint')}</p>}
@@ -308,11 +307,11 @@ function Refund({ l, q, me, has, settled, creator, wallets }: Props & { me?: Add
   const open = [...wallets.filter((w) => !w.settled).map((w) => w.address), ...(l.config.creatorDeposit > 0n && !l.creatorSettled ? [l.creator] : [])];
   return (
     <>
-      <div className="exit-head"><ExitSign /><div><b>{s('a.refundTitle')}</b><p>{s('a.refundBody', { v: `${fmtUnits(l.config.envelope, q)} ${q.symbol}` })}</p></div></div>
+      <div className="exit-head"><Icon name="exit" /><div><b>{s('a.refundTitle')}</b><p>{s('a.refundBody', { v: `${fmtUnits(l.config.envelope, q)} ${q.symbol}` })}</p></div></div>
       {me && (
         <div className="action">
           {got ? <p className="action-note"><Icon name="check" /> {s('a.refunded')}</p> : can ? (
-            <button className="btn btn-lg btn-block" disabled={flow.busy} onClick={() => void flow.run(async (r) => { await r.tx({ ...L, functionName: 'refund', args: [[me]] }); })}>{s('a.refund', { v })}</button>
+            <button className="btn btn-lg btn-block btn-go" disabled={flow.busy} onClick={() => void flow.run(async (r) => { await r.tx({ ...L, functionName: 'refund', args: [[me]] }); })}>{s('a.refund', { v })}</button>
           ) : <p className="action-note">{s('a.noEnvelope')}</p>}
           <FlowStatus state={flow.state} done={s('a.refunded')} />
         </div>

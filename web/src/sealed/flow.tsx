@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getAccount, getPublicClient, simulateContract, waitForTransactionReceipt, writeContract } from 'wagmi/actions';
 import type { Address, Hash, TransactionReceipt } from 'viem';
@@ -74,6 +74,18 @@ export function useFlow() {
   return { state, run, busy: state.status === 'running', reset: () => setState({ status: 'idle', steps: [] }) };
 }
 
+/** Seconds the step on screen has been running: a slow one (encrypting, Zama's answer) is seen to be alive without a made-up bar. */
+function Elapsed({ of }: { of: string }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    setN(0);
+    const t0 = Date.now();
+    const h = setInterval(() => setN(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => clearInterval(h);
+  }, [of]);
+  return n >= 2 ? <span className="sl-elapsed num" aria-hidden="true">{s('s.elapsed', { n })}</span> : null;
+}
+
 export function FlowStatus({ state, done }: { state: FlowState; done?: string }) {
   if (state.status === 'idle') return null;
   return (
@@ -82,7 +94,7 @@ export function FlowStatus({ state, done }: { state: FlowState; done?: string })
         <ol>
           {state.steps.map((x, i) => (
             <li key={x} className={i === state.steps.length - 1 ? 'now' : ''}>
-              {i === state.steps.length - 1 ? <span className="spinner" /> : <Icon name="check" />} {s(x)}
+              {i === state.steps.length - 1 ? <span className="spinner" /> : <Icon name="check" />} <span>{s(x)}</span>{i === state.steps.length - 1 && <Elapsed of={x} />}
             </li>
           ))}
         </ol>

@@ -2,16 +2,14 @@ import { marketText } from './market';
 /** All texts of the interface, in English. Voice (BRAND.md): say what happens, in the order it happens, with the number. */
 export const text = {
   ...marketText,
-  'nav.launches': 'Launches',
   'nav.label': 'Main',
   'banner.tab': 'Caution',
-  'banner.testnet': 'BSC testnet. Test BNB only. No outside auditor has reviewed the contracts, and they are not on mainnet.',
+  'banner.tabTest': 'Test money',
   'mode.label': 'Network',
   'footer.unaudited': 'Caution: no outside audit, not on mainnet.',
   'footer.independent': 'Independent project. Not affiliated with or endorsed by Flap, BNB Chain, Binance or PancakeSwap.',
   'wallet.connect': 'Connect wallet',
   'wallet.disconnect': 'Disconnect',
-  'wallet.treasury': 'treasury',
   'wallet.switch': 'Switch to {chain}',
   'wallet.noInjected': 'No browser wallet found. Install MetaMask or Rabby.',
   'wallet.menuTitle': 'Wallet',

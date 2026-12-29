@@ -6,7 +6,7 @@ import { fmtClock } from '../lib/format';
 import { fetchMeta, ipfsUrl } from '../lib/flap';
 import { DEMO_META_CID } from '../lib/config';
 import { Mark } from './Logo';
-import { WarnTriangle } from './Pictogram';
+import { Icon } from './Icon';
 
 export function Countdown({ to, now }: { to: number; now: number }) {
   return <>{fmtClock(Math.max(0, to - now))}</>;
@@ -15,12 +15,12 @@ export function Countdown({ to, now }: { to: number; now: number }) {
 export function CleanTag({ label }: { label: string }) {
   return (
     <span className="tag tag-clean">
-      <Mark size={12} /> {label}
+      <Mark size={11} /> {label}
     </span>
   );
 }
 
-/** Token image from Flap IPFS metadata. Without one (always for demo metadata) the symbol is stencilled on a black tile. */
+/** Token image from Flap IPFS metadata. Without one (always for demo metadata) the symbol stands on a plain disc. */
 export function TokenAvatar({ symbol, meta, size = 48 }: { symbol: string; meta?: string; size?: number }) {
   const q = useTokenMeta(meta);
   const [broken, setBroken] = useState(false);
@@ -52,10 +52,10 @@ export function useTokenMeta(meta?: string) {
   });
 }
 
-/** A white plate with a black title bar. Holds data. */
-export function Plate({ children, className = '', title, aside }: { children: ReactNode; className?: string; title?: ReactNode; aside?: ReactNode }) {
+/** A panel with a title row. Holds data. */
+export function Panel({ children, className = '', title, aside }: { children: ReactNode; className?: string; title?: ReactNode; aside?: ReactNode }) {
   return (
-    <section className={`plate ${className}`}>
+    <section className={`panel ${className}`}>
       {title && (
         <h2>
           {title}
@@ -67,11 +67,11 @@ export function Plate({ children, className = '', title, aside }: { children: Re
   );
 }
 
-/** Yellow warning sign with the triangle, for notices that are about risk or a missing dependency. */
-export function WarnSign({ title, children }: { title: ReactNode; children?: ReactNode }) {
+/** A notice about risk or a missing dependency. */
+export function Alert({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
-    <div className="warn-sign" role="note">
-      <WarnTriangle />
+    <div className="alert" role="note">
+      <Icon name="alert" />
       <div>
         <b>{title}</b>
         {children}

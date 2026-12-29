@@ -31,23 +31,23 @@ export function SealedWallet() {
         <button className="btn btn-primary" data-testid="connect" disabled={isPending} onClick={() => connect({ connector: connectors[0]! })}>{LOCAL ? s('wallet.useDemo') : t('wallet.connect')}</button>
       </div>
     );
-  if (!LOCAL && chainId !== SEALED_CHAIN.id) return <button className="btn btn-primary" onClick={() => switchChain({ chainId: SEALED_CHAIN.id })}>{t('wallet.switch', { chain: SEALED_CHAIN.name })}</button>;
+  if (!LOCAL && chainId !== SEALED_CHAIN.id) return <button className="btn sl-switch" onClick={() => switchChain({ chainId: SEALED_CHAIN.id })}><Icon name="alert" /> {t('wallet.switch', { chain: SEALED_CHAIN.name })}</button>;
   if (LOCAL && !test) {
     const { accounts, selected } = demo();
     return (
-      <div className="wallet wallet-box">
+      <div className="wallet wallet-box sl-wallet">
         <select className="acct-select" aria-label={s('wallet.demo', { n: '' }).trim()} value={String(selected)} onChange={(e) => selectDemo(Number(e.target.value))}>
           {accounts.map((a, i) => i > 0 && <option key={a} value={i}>{s('wallet.demo', { n: i })}{i === 9 ? ` (${s('wallet.treasury')})` : ''}: {short(a)}</option>)}
         </select>
-        <span className="acct-bal">{fmtBnb(bal.data?.value, 2)} BNB</span>
+        <span className="acct-bal">{fmtBnb(bal.data?.value, 2)} {s('net.gas')}</span>
         <button className="wallet-x" title={t('wallet.disconnect')} aria-label={t('wallet.disconnect')} onClick={() => disconnect()}><Icon name="x" /></button>
       </div>
     );
   }
   return (
     <div className="wallet" ref={ref}>
-      <button className="btn-account" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="account">
-        <span>{test ? s('tw.name') : short(address)}</span><span className="acct-bal">{fmtBnb(bal.data?.value, test ? 5 : 3)} BNB</span><Icon name={open ? 'chevronUp' : 'chevronDown'} />
+      <button className={`btn-account ${test ? 'sl-test' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="account">
+        <span>{test ? s('tw.name') : short(address)}</span><span className="acct-bal">{fmtBnb(bal.data?.value, test ? 5 : 3)} {s('net.gas')}</span><Icon name={open ? 'chevronUp' : 'chevronDown'} />
       </button>
       {open && (
         <div className="menu">
@@ -60,6 +60,11 @@ export function SealedWallet() {
       )}
     </div>
   );
+}
+
+/** Says on every sealed screen which network this is and that the money is not real. */
+export function SealedNetTag() {
+  return <span className="sl-net"><i />{s(LOCAL ? 'net.local' : 'net.testnet')}<em>{s('net.money')}</em></span>;
 }
 
 export function SealedNetSelect() {

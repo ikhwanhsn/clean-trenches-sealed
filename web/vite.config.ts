@@ -108,6 +108,7 @@ export default defineConfig(({ mode }) => {
     worker: { format: 'es' },
     // Used only inside the address search worker, so the dev server would find it late and reload the create page.
     optimizeDeps: { include: ['@noble/hashes/sha3.js'] },
-    build: { chunkSizeWarningLimit: 900, outDir: mode === 'sealed' ? 'dist-sealed' : 'dist' },
+    // Fonts stay files: inlined into the stylesheet they would hold up the first paint.
+    build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined), chunkSizeWarningLimit: 900, outDir: mode === 'sealed' ? 'dist-sealed' : 'dist' },
   };
 });

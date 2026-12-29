@@ -203,8 +203,8 @@ Set the gas price yourself: Foundry reads a base fee of zero on BSC testnet and 
 
 ## What existed before
 
-Clean Trenches started on 19 December 2026 as a fair-launch app with public deposits, a risk grade for Flap tokens and a Telegram bot. Its brand, page layout and shared web components are reused here. Everything about sealed launches was written from 23 December 2026, during the hackathon: the three contracts, their tests and scripts, and `web/src/sealed`. This repository was split off from our private one, so each commit names the original commit and keeps its author date. Before the last commit it holds the sealed files only, so the older steps do not build alone.
+Clean Trenches started on 19 December 2026 as a fair-launch app with public deposits, a risk grade for Flap tokens and a Telegram bot. Its brand, page layout and shared web components are reused here; the brand was redrawn on 29 December. Everything about sealed launches was written from 23 December 2026, during the hackathon: the three contracts, their tests and scripts, and `web/src/sealed`. This repository was split off from our private one, so each commit names the original commit and keeps its author date. Commits before [147226b](https://github.com/ikhwanhsn/clean-trenches-sealed/commit/147226b) hold the sealed files only, so those steps do not build alone.
 
 ## Licence
 
-[MIT](LICENSE). Flap's interfaces, forge-std and the letter shapes in the logo belong to others: see [THIRD_PARTY.md](THIRD_PARTY.md).
+[MIT](LICENSE). Flap's interfaces, forge-std, the two fonts and the letter shapes in the logo belong to others: see [THIRD_PARTY.md](THIRD_PARTY.md).

@@ -8,12 +8,6 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/big-shoulders-stencil':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/overpass':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@noble/hashes':
         specifier: ^2.5.0
         version: 2.5.0
@@ -129,12 +123,6 @@ packages:
         optional: true
       viem:
         optional: true
-
-  '@fontsource-variable/big-shoulders-stencil@5.3.1':
-    resolution: {integrity: sha512-2KRb8t6C7ODpsUGpPUoXCcukJ5rtVVBLqCfXTgp0JCyli7ftbt3eJjeYV4ERtemzPG0FUUs68VCRFL7vU1qyKw==}
-
-  '@fontsource-variable/overpass@5.3.1':
-    resolution: {integrity: sha512-U3b+g98S8J5mNzrl/NhHfZSQTUiExVGJX1Qb8RGjVGWwbEHk0/YwOLioZiXCmBP1qGRqtY4l09lUye4LHPv6nw==}
 
   '@gemini-wallet/core@0.3.2':
     resolution: {integrity: sha512-Z4aHi3ECFf5oWYWM3F1rW83GJfB9OvhBYPTmb5q+VyK3uvzvS48lwo+jwh2eOoCRWEuT/crpb9Vwp2QaS5JqgQ==}
@@ -2542,10 +2530,6 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
       viem: 2.58.14(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.22.4)
-
-  '@fontsource-variable/big-shoulders-stencil@5.3.1': {}
-
-  '@fontsource-variable/overpass@5.3.1': {}
 
   '@gemini-wallet/core@0.3.2(viem@2.58.14(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.22.4))':
     dependencies:

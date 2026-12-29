@@ -2,9 +2,9 @@ import { useState, type ReactNode } from 'react';
 import { useAccount, usePublicClient } from 'wagmi';
 import { formatUnits, parseAbi, zeroAddress, type Address } from 'viem';
 import { Link, useTitle } from '../lib/router';
-import { CopyButton, Countdown, Loading, Plate, TokenAvatar, useTokenMeta } from '../components/ui';
-import { ExitSign } from '../components/Pictogram';
+import { CopyButton, Countdown, Loading, Panel, TokenAvatar, useTokenMeta } from '../components/ui';
 import { Icon } from '../components/Icon';
+import { Num } from '../lib/motion';
 import { fmtDate, fmtTokens, short } from '../lib/format';
 import { ipfsUrl } from '../lib/flap';
 import { sealedLauncherAbi } from './abi';
@@ -49,70 +49,82 @@ function Inner({ l, factory }: { l: Sealed; factory: Address }) {
       <Link to="/sealed" className="crumb"><Icon name="arrowLeft" /> {s('l.back')}</Link>
       <header className="title">
         <div>
-          <div className="row gap">{image && <TokenAvatar symbol={c.symbol} meta={c.meta} size={76} />}<h1>{c.name}</h1></div>
+          <div className="row gap">{image && <TokenAvatar symbol={c.symbol} meta={c.meta} size={52} />}<h1>{c.name}</h1></div>
           <div className="meta">
             <span className="tick">${c.symbol}</span><SealedChip phase={phase} /><span>{s('l.sealed')}</span>
             <span>{s('l.tax', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100 })}</span><span>{s('l.window', { d: span(c.duration) })}</span>
           </div>
         </div>
         <div className={`clock ${ticking ? '' : 'done'}`}>
-          {ticking ? <><small>{s(phase === 'open' ? 'l.closesIn' : 'l.opensIn')}</small><b><Countdown to={phase === 'open' ? l.end : l.start} now={now} /></b></> : <><small>{s('l.closed')}</small><b>{fmtDate(l.end)}</b></>}
+          {ticking ? <><small>{phase === 'open' && <span className="live-dot" />}{s(phase === 'open' ? 'l.closesIn' : 'l.opensIn')}</small><b><Countdown to={phase === 'open' ? l.end : l.start} now={now} /></b></> : <><small>{s('l.closed')}</small><b>{fmtDate(l.end)}</b></>}
         </div>
       </header>
 
       <div className="cols">
         <div className="cols-main">
-          <section className="plate pool">
+          <section className="panel pool">
             <h2>{s('l.pool')} <span>{l.wallets === 1 ? s('l.envelope1') : s('l.envelopes', { n: l.wallets })}</span></h2>
             <div className="pool-top">
-              {phase === 'launched' ? (
-                <><div className="raised"><b>{fmtUnits(l.total, q)}</b></div><div className="of">{s('l.inTotal', { q: q.symbol })}<br />{s('l.fromWallets', { n: l.wallets })}</div></>
-              ) : (
-                <><div className="raised sl-shut"><b>{s(phase === 'refunding' ? 'l.missedBig' : 'l.hidden')}</b></div><div className="of">{s(openedLate(l, phase) ? 'l.lateOf' : phase === 'refunding' ? 'l.missedOf' : 'l.hiddenOf')}</div></>
-              )}
+              <div className="sl-fig">
+                <small>{s('l.fTotal')}</small>
+                {phase === 'launched' ? (
+                  <><div className="raised"><b>{fmtUnits(l.total, q)}</b></div><div className="of">{s('l.inTotal', { q: q.symbol })}<br />{s('l.fromWallets', { n: l.wallets })}</div></>
+                ) : (
+                  <><div className="raised sl-shut"><b><Icon name="lock" />{s(phase === 'refunding' ? 'l.missedBig' : 'l.hidden')}</b></div><div className="of">{s(openedLate(l, phase) ? 'l.lateOf' : phase === 'refunding' ? 'l.missedOf' : 'l.hiddenOf')}</div></>
+                )}
+              </div>
+              <div className="sl-fig">
+                <small>{s('l.fWallets')}</small>
+                <b className="num"><Num value={l.wallets} format={(n) => Math.round(n).toLocaleString('en-US')} /></b>
+                <div className="of">{s('list.each', { v: v(c.envelope) })}</div>
+              </div>
+              <div className="sl-fig">
+                <small>{s('l.fPrice')}</small>
+                {phase === 'launched' ? <><b className="num">{Number(pricePerMillion(l, q).toPrecision(4))}<span className="u">{q.symbol}</span></b><div className="of">{s('l.fPriceV', { sym: c.symbol })}</div></> : <><b className="num wait">{phase === 'refunding' ? '–' : <Icon name="lock" />}</b><div className="of">{s(phase === 'refunding' ? 'l.fPriceNone' : 'l.fPriceWait')}</div></>}
+              </div>
               <PoolNote l={l} phase={phase} q={q} />
             </div>
             <SealedGauge
-              wallets={l.wallets} me={wallets.findIndex((w) => !!me && w.address.toLowerCase() === me.toLowerCase())} phase={phase} unit={q.symbol}
+              need={c.minWallets} wallets={l.wallets} me={wallets.findIndex((w) => !!me && w.address.toLowerCase() === me.toLowerCase())} phase={phase} unit={q.symbol}
               envelope={num(c.envelope, q)} lo={num(lo, q)} hi={num(hi, q)} min={num(c.minRaise, q)} max={num(c.maxRaise, q)} total={num(l.total, q)} used={num(l.poolUsed, q)}
             />
           </section>
 
           <SharedWithYou l={l} q={q} now={now} />
           <Track l={l} phase={phase} />
-          {phase === 'launched' && <TokenPlate l={l} q={q} feePct={feePct} />}
+          {phase === 'launched' && <TokenPanel l={l} q={q} feePct={feePct} />}
           <WhoSees l={l} phase={phase} v={v} lo={lo} hi={hi} />
           {(phase === 'launched' || l.missed) && <Check l={l} q={q} v={v} />}
           <WalletsTable l={l} rows={wallets} phase={phase} v={v} me={me} />
 
-          <Plate title={s('k.title')}>
+          <Panel title={s('k.title')}>
             {meta.data?.description && <p className="explain">{meta.data.description}</p>}
             <dl className="kv">
-              <dt>{s('k.supply')}</dt><dd>{s('k.supplyV')}</dd>
-              <dt>{s('k.tax')}</dt><dd>{s('k.taxV', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100, d: span(c.taxDuration) })}</dd>
-              <dt>{s('k.split')}</dt><dd>{([[c.creatorTaxBps, 'k.creator'], [c.burnBps, 'k.burn'], [c.liquidityBps, 'k.lp']] as [number, SKey][]).filter(([b]) => b > 0).map(([b, k]) => s(k, { p: b / 100 })).join(', ')}</dd>
-              <dt>{s('k.creatorDep')}</dt><dd>{c.creatorDeposit > 0n ? s('k.creatorDepV', { v: v(c.creatorDeposit), d: fmtDate(l.end + c.creatorLock) }) : s('k.none')}</dd>
+              <dt>{s('k.supply')}</dt><dd className="t">{s('k.supplyV')}</dd>
+              <dt>{s('k.tax')}</dt><dd className="t">{s('k.taxV', { b: c.buyTaxBps / 100, s: c.sellTaxBps / 100, d: span(c.taxDuration) })}</dd>
+              <dt>{s('k.split')}</dt><dd className="t">{([[c.creatorTaxBps, 'k.creator'], [c.burnBps, 'k.burn'], [c.liquidityBps, 'k.lp']] as [number, SKey][]).filter(([b]) => b > 0).map(([b, k]) => s(k, { p: b / 100 })).join(', ')}</dd>
+              <dt>{s('k.creatorDep')}</dt><dd className="t">{c.creatorDeposit > 0n ? s('k.creatorDepV', { v: v(c.creatorDeposit), d: fmtDate(l.end + c.creatorLock) }) : s('k.none')}</dd>
               <dt>{s('k.by')}</dt><dd><Addr a={l.creator} /></dd>
               <dt>{s('k.contract')}</dt><dd><Addr a={l.address} /></dd>
             </dl>
-          </Plate>
+          </Panel>
         </div>
 
         <aside className="cols-side">
           <ActionPanel key={me ?? 'none'} l={l} phase={phase} q={q} now={now} wallets={wallets} />
           {phase !== 'launched' && phase !== 'refunding' && (
-            <section className="plate exit"><ExitSign /><p><b>{s('a.wayOut')}</b>{s('a.wayOutBody', { d: fmtDate(l.end + 86_400) })}</p></section>
+            <section className="panel exit"><Icon name="exit" /><p><b>{s('a.wayOut')}</b>{s('a.wayOutBody', { d: fmtDate(l.end + 86_400) })}</p></section>
           )}
-          <Plate title={s('r.title')}>
+          <Panel title={s('r.title')}>
             <dl className="kv">
               <dt>{s('r.env')}</dt><dd>{v(c.envelope)}</dd>
               <dt>{s('r.min')}</dt><dd>{v(c.minRaise)}</dd>
               <dt>{s('r.max')}</dt><dd>{v(c.maxRaise)}</dd>
               <dt>{s('r.wallets')}</dt><dd>{c.minWallets}</dd>
-              <dt>{s('r.fee')}</dt><dd>{s('r.feeV', { p: feePct })}</dd>
-              <dt>{s('r.admin')}</dt><dd>{s('r.adminV')}</dd>
+              <dt>{s('r.fee')}</dt><dd className="t">{s('r.feeV', { p: feePct })}</dd>
+              <dt>{s('r.admin')}</dt><dd className="t">{s('r.adminV')}</dd>
             </dl>
-          </Plate>
+          </Panel>
         </aside>
       </div>
     </div>
@@ -129,14 +141,14 @@ function PoolNote({ l, phase, q }: { l: Sealed; phase: SealedPhase; q: Quote }) 
   const c = l.config;
   if (phase === 'launched') {
     const over = l.poolUsed < l.total ? ` ${s('note.over', { pct: ((num(l.poolUsed, q) / num(l.total, q)) * 100).toFixed(1) })}` : '';
-    return <div className="pool-note sign k">{s('note.launched', { price: Number(pricePerMillion(l, q).toPrecision(4)), q: q.symbol, sym: c.symbol })}{over}</div>;
+    return <div className="pool-note callout k">{s('note.launched', { price: Number(pricePerMillion(l, q).toPrecision(4)), q: q.symbol, sym: c.symbol })}{over}</div>;
   }
-  if (phase === 'refunding') return <div className="pool-note sign go with-pic"><ExitSign /><span>{s('note.refunding')}</span></div>;
-  if (phase === 'ended') return <div className="pool-note sign fee">{s('note.ended')}</div>;
-  if (phase === 'decrypting') return <div className="pool-note sign fee">{s('note.decrypting')}</div>;
+  if (phase === 'refunding') return <div className="pool-note callout go">{s('note.refunding')}</div>;
+  if (phase === 'ended') return <div className="pool-note callout fee">{s('note.ended')}</div>;
+  if (phase === 'decrypting') return <div className="pool-note callout fee">{s('note.decrypting')}</div>;
   const missing = c.minWallets - l.wallets;
-  if (missing > 0) return <div className="pool-note sign note">{missing === 1 ? s('note.few1') : s('note.few', { n: missing })}</div>;
-  return <div className="pool-note sign note">{s('note.open', { min: `${fmtUnits(c.minRaise, q)} ${q.symbol}`, n: c.minWallets })}</div>;
+  if (missing > 0) return <div className="pool-note callout note">{missing === 1 ? s('note.few1') : s('note.few', { n: missing })}</div>;
+  return <div className="pool-note callout note">{s('note.open', { min: `${fmtUnits(c.minRaise, q)} ${q.symbol}`, n: c.minWallets })}</div>;
 }
 
 function Track({ l, phase }: { l: Sealed; phase: SealedPhase }) {
@@ -155,9 +167,9 @@ function Track({ l, phase }: { l: Sealed; phase: SealedPhase }) {
   return <ol className="steps">{steps.map(([a, b], i) => <li key={i} className={`step ${at[phase][i]}`}><i>{i + 1}</i><b>{a}</b>{b}</li>)}</ol>;
 }
 
-function TokenPlate({ l, q, feePct }: { l: Sealed; q: Quote; feePct: number }) {
+function TokenPanel({ l, q, feePct }: { l: Sealed; q: Quote; feePct: number }) {
   return (
-    <Plate title={s('tk.title', { sym: `$${l.config.symbol}` })}>
+    <Panel title={s('tk.title', { sym: `$${l.config.symbol}` })}>
       <div className="token-addr">
         <code>{l.token.slice(0, -4)}<b>{l.token.slice(-4)}</b></code>
         <CopyButton text={l.token} />
@@ -170,7 +182,7 @@ function TokenPlate({ l, q, feePct }: { l: Sealed; q: Quote; feePct: number }) {
         <div className="fig"><b>{fmtUnits(l.poolUsed - l.fee, q)}<span>{q.symbol}</span></b><small>{s('tk.pool')}</small></div>
         <div className="fig"><b>{fmtUnits(l.fee, q)}<span>{q.symbol}</span></b><small>{s('tk.fee', { p: feePct })}</small></div>
       </div>
-    </Plate>
+    </Panel>
   );
 }
 
@@ -181,16 +193,16 @@ function WhoSees({ l, phase, v, lo, hi }: { l: Sealed; phase: SealedPhase; v: (n
   else if (l.wallets > 0) open.push(s('p.range', { lo: v(lo), hi: v(hi) }));
   const shut: string[] = [s('p.amount'), ...(phase === 'launched' ? [s('p.payout')] : openedLate(l, phase) ? [] : [s(phase === 'refunding' ? 'p.sumForever' : 'p.sum')]), s('p.changed')];
   return (
-    <Plate title={s('p.title')}>
+    <Panel title={s('p.title')}>
       <div className="sl-who">
-        <div><h3>{s('p.public')}</h3><ul>{open.map((x) => <li key={x}>{x}</li>)}</ul></div>
+        <div><h3><Icon name="eye" /> {s('p.public')}</h3><ul>{open.map((x) => <li key={x}>{x}</li>)}</ul></div>
         <div className="shut"><h3><Icon name="lock" /> {s('p.sealed')}</h3><ul>{shut.map((x) => <li key={x}>{x}</li>)}</ul></div>
       </div>
       <details className="sl-limits">
         <summary>{s('p.limits')}</summary>
         <ul>{[s('p.limits1'), s('p.limits2', { n: l.config.minWallets }), s('p.limits3'), s('p.limits4')].map((x) => <li key={x}>{x}</li>)}</ul>
       </details>
-    </Plate>
+    </Panel>
   );
 }
 
@@ -233,13 +245,13 @@ function Check({ l, q, v }: { l: Sealed; q: Quote; v: (n: bigint) => string }) {
     setState('done');
   }
   return (
-    <Plate title={s('v.title')}>
-      <div className="plate-body sl-check">
+    <Panel title={s('v.title')}>
+      <div className="panel-body sl-check">
         <p>{s('v.body')}</p>
         {lines.length > 0 && <ul>{lines.map((x, i) => <li key={i} className={x.ok ? 'ok-text' : 'err-text'}><Icon name={x.ok ? 'check' : 'x'} /> <span>{x.text}{!x.ok && l.token !== zeroAddress ? ` (${s('v.fail')})` : ''}</span></li>)}</ul>}
         <button className="btn" disabled={state === 'busy'} onClick={() => void run()}>{state === 'busy' ? <><span className="spinner" /> {s('v.running')}</> : s('v.run')}</button>
       </div>
-    </Plate>
+    </Panel>
   );
 }
 
@@ -251,8 +263,8 @@ function WalletsTable({ l, rows, phase, v, me }: { l: Sealed; rows: { address: A
   const mine = (a: string) => !!me && a.toLowerCase() === me.toLowerCase();
   const shown = all ? rows : rows.filter((r, i) => i < 12 || mine(r.address));
   return (
-    <Plate title={s('w.title')} aside={<span>{s('w.sub')}</span>}>
-      <table className="table">
+    <Panel title={s('w.title')} aside={<span>{s('w.sub')}</span>}>
+      <table className="table sl-wallets">
         <thead><tr><th>{s('w.wallet')}</th><th className="right">{s('w.env')}</th><th className="right">{s('w.in')}</th>{over && <th className="right">{s(phase === 'launched' ? 'w.paid' : 'w.back')}</th>}</tr></thead>
         <tbody>
           {dep > 0n && (
@@ -274,7 +286,7 @@ function WalletsTable({ l, rows, phase, v, me }: { l: Sealed; rows: { address: A
       {(shown.length < rows.length || l.wallets > rows.length) && (
         <div className="table-more"><span>{s('w.first', { a: shown.length, n: l.wallets })}</span>{shown.length < rows.length && <button type="button" className="btn btn-sm" onClick={() => setAll(true)}>{s('w.all', { n: rows.length })}</button>}</div>
       )}
-    </Plate>
+    </Panel>
   );
 }
 

@@ -4,13 +4,13 @@ import { WagmiProvider } from 'wagmi';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { t } from '../i18n/i18n';
 import { Lockup, Mark } from '../components/Logo';
-import { WarnTriangle } from '../components/Pictogram';
+import { Icon } from '../components/Icon';
 import { Link, usePath } from '../lib/router';
 import { sealedWagmi } from './net';
-import { SealedNetSelect, SealedTools, SealedWallet } from './shell';
+import { SealedNetSelect, SealedNetTag, SealedTools, SealedWallet } from './shell';
 import { s } from './strings';
-import '@fontsource-variable/overpass';
-import '@fontsource-variable/big-shoulders-stencil';
+import '../fonts/fonts.css';
+import '../lib/motion';
 import '../styles.css';
 import { SEALED_NAV, SealedPages, useNotice } from './pages';
 
@@ -21,12 +21,15 @@ function App() {
   const notice = useNotice(path);
   const on = (to: string) => (to === '/sealed' ? path !== '/sealed/try' && path !== '/sealed/proof' : path === to);
   return (
-    <div className="app">
-      <div className="caution" role="note"><div className="tab"><WarnTriangle /><span>{t('banner.tab')}</span></div><p>{notice}</p></div>
+    <div className="app sl-alone">
+      <div className="notice notice-testnet" role="note"><div className="tab"><Icon name="alert" /><span>{t('banner.tabTest')}</span></div><p>{notice}</p></div>
       <div className="apphead">
         <header className="wrap top">
-          <Link to="/sealed" className="logo" aria-label="Clean Trenches Sealed"><Lockup className="logo-full" /><Mark className="logo-mark" size={32} /></Link>
-          <nav className="nav" aria-label={t('nav.label')}>{SEALED_NAV.map(([to, key]) => <Link key={to} to={to} className={on(to) ? 'on' : ''} aria-current={on(to) ? 'page' : undefined}>{s(key)}</Link>)}</nav>
+          <Link to="/sealed" className="logo" aria-label="Clean Trenches Sealed"><Lockup className="logo-full" /><Mark className="logo-mark" size={26} /><span className="sl-brand">{s('net.brand')}</span></Link>
+          <nav className="nav" aria-label={t('nav.label')}>
+            {SEALED_NAV.map(([to, key]) => <Link key={to} to={to} className={on(to) ? 'on' : ''} aria-current={on(to) ? 'page' : undefined}>{s(key)}</Link>)}
+            <SealedNetTag />
+          </nav>
           <div className="head-right">
             <SealedWallet />
           </div>
@@ -35,8 +38,8 @@ function App() {
       <main className="wrap main"><SealedPages path={path} /></main>
       <footer className="appfoot">
         <div className="wrap">
-          <div className="warnplate" role="note"><WarnTriangle title={t('banner.tab')} /><div><h3>{t('footer.unaudited')}</h3><p>{s('footer.body')}</p></div></div>
-          <div className="foot-row"><Link to="/sealed" className="logo" aria-label="Clean Trenches Sealed"><Lockup tone="on-dark" /></Link><p>{t('footer.independent')}</p></div>
+          <div className="foot-note" role="note"><Icon name="alert" title={t('banner.tab')} /><div><h3>{t('footer.unaudited')}</h3><p>{s('footer.body')}</p></div></div>
+          <div className="foot-row"><Link to="/sealed" className="logo" aria-label="Clean Trenches Sealed"><Lockup height={22} /></Link><p>{t('footer.independent')}</p></div>
           <div className="foot-base"><SealedNetSelect /></div>
         </div>
       </footer>

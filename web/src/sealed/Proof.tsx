@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Address } from 'viem';
 import { Link, useTitle } from '../lib/router';
-import { Loading, Plate, WarnSign } from '../components/ui';
+import { Loading, Panel, Alert } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { fmtDate, short } from '../lib/format';
 import { EARLIER, EXPLORER, LOCAL, setNet } from './net';
@@ -32,9 +32,9 @@ export function SealedProof({ factory }: { factory: Address | null }) {
       ) : !factory ? (
         <div className="blank"><b>{s('pf.none')}</b><span>{s('pf.noneBody')}</span></div>
       ) : <Live factory={factory} />}
-      <Plate title={s('pf.not')}>
+      <Panel title={s('pf.not')}>
         <ul className="sl-plain">{([1, 2, 3, 4] as const).map((n) => <li key={n}>{s(`pf.not${n}`)}</li>)}</ul>
-      </Plate>
+      </Panel>
     </div>
   );
 }
@@ -50,7 +50,7 @@ function Live({ factory }: { factory: Address }) {
   return (
     <>
       {rows.length === 0 && <div className="blank"><b>{s('pf.none')}</b><span>{s('pf.empty')}</span></div>}
-      {RUNS.length > 0 && <WarnSign title={s('pf.ours')}><p>{s('pf.oursBody')}</p></WarnSign>}
+      {RUNS.length > 0 && <Alert title={s('pf.ours')}><p>{s('pf.oursBody')}</p></Alert>}
       {rows.map((l) => <Entry key={l.address} l={l} now={now} run={RUNS.find((r) => r.address.toLowerCase() === l.address.toLowerCase())} />)}
       <Contracts title={s('pf.contracts')} factory={factory} />
       {EARLIER.map((f) => <Contracts key={f} title={s('pf.earlier')} factory={f}><p className="explain">{s('pf.earlierBody')}</p></Contracts>)}
@@ -61,13 +61,13 @@ function Live({ factory }: { factory: Address }) {
 function Contracts({ title, factory, children }: { title: string; factory: Address; children?: ReactNode }) {
   const info = useFactoryInfo(factory);
   return (
-    <Plate title={title}>
+    <Panel title={title}>
       {children}
       <dl className="kv">
         <dt>{s('pf.factory')}</dt><dd className="sl-src"><Scan kind="address" id={factory} /><Source id={factory} /></dd>
         {info.implementation && <><dt>{s('pf.impl')}</dt><dd className="sl-src"><Scan kind="address" id={info.implementation} /><Source id={info.implementation} /></dd></>}
       </dl>
-    </Plate>
+    </Panel>
   );
 }
 
@@ -78,7 +78,7 @@ function Entry({ l, now, run }: { l: Sealed; now: number; run?: Run }) {
   const checkable = launched || l.missed;
   const never = phase === 'refunding' && !l.missed && !openedLate(l, phase);
   return (
-    <Plate title={`${l.config.name} ($${l.config.symbol})`} aside={<SealedChip phase={phase} />}>
+    <Panel title={`${l.config.name} ($${l.config.symbol})`} aside={<SealedChip phase={phase} />}>
       <dl className="kv">
         <dt>{s('pf.launch')}</dt><dd><Scan kind="address" id={l.address} /></dd>
         {OLD.has(l.address.toLowerCase()) && <><dt>{s('pf.factory')}</dt><dd>{s('pf.madeEarlier')}</dd></>}
@@ -94,6 +94,6 @@ function Entry({ l, now, run }: { l: Sealed; now: number; run?: Run }) {
         </details>
       )}
       <div className="table-more"><span>{s(checkable ? 'pf.checkHint' : never ? 'pf.neverHint' : 'pf.openHint')}</span><Link className="btn btn-sm" to={`/sealed/${l.address}`}>{s(checkable ? 'v.run' : 'pf.open')} <Icon name="arrowRight" /></Link></div>
-    </Plate>
+    </Panel>
   );
 }

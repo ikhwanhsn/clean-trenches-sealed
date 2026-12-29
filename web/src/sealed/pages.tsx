@@ -9,6 +9,7 @@ import { SealedCreate } from './Create';
 import { SealedLaunch } from './Launch';
 import { FindTheWhale } from './Whale';
 import { SealedProof } from './Proof';
+import '../launch.css';
 import './sealed.css';
 
 export const SEALED_NAV: [string, SKey][] = [['/sealed', 'nav.launches'], ['/sealed/try', 'nav.try'], ['/sealed/proof', 'nav.proof']];
@@ -17,7 +18,12 @@ export function useNotice(path: string): string {
   return s(path === '/sealed/try' ? 'banner.try' : LOCAL ? 'banner.local' : 'banner.testnet');
 }
 
+/** Every sealed screen sits in one `.sl` box: the styles in sealed.css are written under it. */
 export function SealedPages({ path }: { path: string }) {
+  return <div className="sl"><Page path={path} /></div>;
+}
+
+function Page({ path }: { path: string }) {
   const factory = useFactory();
   if (path === '/sealed/try') return <Try factory={factory.data ?? null} />;
   if (factory.isLoading) return <Loading />;
