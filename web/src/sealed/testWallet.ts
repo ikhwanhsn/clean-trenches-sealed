@@ -70,7 +70,7 @@ export function testWallet() {
   }));
 }
 
-/** Ask our server for a little test BNB. Throws the reason as a word the page can translate. */
+/** Ask our server for a little test BNB. Throws the reason as a word the page turns into a message. */
 export async function askForGas(address: Address): Promise<Hex> {
   const res = await fetch('/api/sealed-gas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address }) }).catch(() => null);
   const body = (await res?.json().catch(() => null)) as { hash?: Hex; error?: string } | null;
