@@ -8,6 +8,8 @@ export const text = {
   'mode.label': 'Network',
   'footer.unaudited': 'Caution: no outside audit, not on mainnet.',
   'footer.independent': 'Independent project. Not affiliated with or endorsed by Flap, BNB Chain, Binance or PancakeSwap.',
+  'footer.community': 'Community',
+  'footer.soon': 'coming soon',
   'wallet.connect': 'Connect wallet',
   'wallet.disconnect': 'Disconnect',
   'wallet.switch': 'Switch to {chain}',

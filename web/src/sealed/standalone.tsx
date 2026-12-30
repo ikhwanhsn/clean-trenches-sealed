@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { t } from '../i18n/i18n';
 import { Lockup, Mark } from '../components/Logo';
 import { Icon } from '../components/Icon';
+import { CHANNELS_SOON, X_HANDLE, X_URL } from '../lib/config';
 import { Link, usePath } from '../lib/router';
 import { sealedWagmi } from './net';
 import { SealedNetSelect, SealedNetTag, SealedTools, SealedWallet } from './shell';
@@ -40,7 +41,13 @@ function App() {
         <div className="wrap">
           <div className="foot-note" role="note"><Icon name="alert" title={t('banner.tab')} /><div><h3>{t('footer.unaudited')}</h3><p>{s('footer.body')}</p></div></div>
           <div className="foot-row"><Link to="/sealed" className="logo" aria-label="Clean Trenches Sealed"><Lockup height={22} /></Link><p>{t('footer.independent')}</p></div>
-          <div className="foot-base"><SealedNetSelect /></div>
+          <div className="foot-base">
+            <SealedNetSelect />
+            <ul className="foot-social" aria-label={t('footer.community')}>
+              <li><a href={X_URL} target="_blank" rel="noreferrer">@{X_HANDLE} on X</a></li>
+              {CHANNELS_SOON.map((c) => <li key={c}>{c} <em>{t('footer.soon')}</em></li>)}
+            </ul>
+          </div>
         </div>
       </footer>
       <SealedTools />

@@ -11,7 +11,13 @@ export const TESTNET_FAIRLAUNCH = (import.meta.env.VITE_FAIRLAUNCH_TESTNET || ''
 /** Without our contract on the testnet there is nothing to do there, and the market pages would only stop working. */
 export const TESTNET_ENABLED = !!TESTNET_FAIRLAUNCH || import.meta.env.DEV;
 
-/** Where people write to us: an email address or a link. Empty until the owner has one, and the pages say so. */
+/** Our account on X, without the @. It is the only community account that exists, and the contact on the legal pages. */
+export const X_HANDLE = 'cleantrenches';
+export const X_URL = `https://x.com/${X_HANDLE}`;
+/** Channels that are not open. The footer names them as "coming soon" without a link, so nobody looks for a handle we do not own. */
+export const CHANNELS_SOON = ['Telegram', 'Discord'] as const;
+
+/** A second way to write to us, next to X: an email address or a link. Empty until the owner has one. */
 export const CONTACT: string = String(import.meta.env.VITE_CONTACT ?? '').trim();
 
 const MODE_KEY = 'ct.mode';
