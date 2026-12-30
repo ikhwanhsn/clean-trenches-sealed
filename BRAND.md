@@ -68,7 +68,7 @@ All text meets WCAG AA on the ground it stands on: bone third on warm black is 6
 | Mona Sans (variable) | Everything you read. Text at weight 450, labels 520 to 580, headlines 560 tracked −0.035 em. The wide cut is for the landing page's headlines (width up to 116) and the wordmark (width 118) | `@fontsource-variable/mona-sans`, SIL OFL 1.1 |
 | Geist Mono (variable, weight 500) | Everything you count: prices, amounts, percentages, addresses, times, block numbers. Tabular figures | `@fontsource-variable/geist-mono`, SIL OFL 1.1 |
 
-Both are self-hosted through the build; no font CDN is called. Nothing is set in capitals. The app loads the weight-only file of Mona Sans to stay as light as before; the landing page carries the wide cut.
+Both are self-hosted through the build, cut down to the characters we use; no font CDN is called. Our cut of Mona Sans is named CT Sans in the files and the CSS, because its licence reserves the name "Mona" for the original. Nothing is set in capitals. The app loads the weight-only file of Mona Sans to stay as light as before; the landing page carries the wide cut.
 
 Scale in the app: 11.5 to 12.5 (labels, small print), 13.5 (tables), 14.5 (text), 20 to 24 (figures), page titles from 28 to 44. The landing page's headlines run up to about 84.
 
